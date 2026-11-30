@@ -33,6 +33,7 @@ export default tseslint.config(
           'Buffer',
           'setTimeout',
           'clearTimeout',
+          'performance',
         ].map((g) => [g, 'readonly']),
       ),
     },

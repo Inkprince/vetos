@@ -53,7 +53,7 @@ Kept here because they explain parts of the design.
 | API run                 | NestJS printed raw errors, with personal data, outside the redacting logger                 | Own exception filter                                      |
 | Staff test              | RLS hid staff assignments from their home clinic                                            | Privileged read by ids RLS had already allowed            |
 | Axe                     | A button's accessible name did not contain its visible text                                 | Renamed                                                   |
-| Real browser            | Firefox cannot drag a `<button>`                                                            | Calendar events are focusable elements with a button role |
+| Review                  | Firefox is known not to drag a `<button>` (not run here)                                    | Calendar events are focusable elements with a button role |
 
 ## Not verified
 
