@@ -463,6 +463,24 @@ describe('medical records', () => {
     expect((await create(input({ patientId: ids.juniper }))).code).toBe('NOT_FOUND');
   });
 
+  it('requires a recent consent form before surgery when the clinic says so', async () => {
+    await h.gql(
+      people.sarah,
+      'mutation { updateClinicSettings(values: { mandatoryConsentForm: true }) { key } }',
+    );
+    expect((await create(input({ kind: 'surgery' }))).fields).toEqual(['kind']);
+    await h.bondi(
+      `INSERT INTO attachments (tenant_id, patient_id, category, file_name, file_url, file_type, size_bytes, status, uploaded_by)
+       VALUES ($1, $2, 'consent', 'c.pdf', 'k', 'application/pdf', 1, 'ready', $3)`,
+      [ids.bondi, ids.biscuit, ids.james],
+    );
+    expect((await create(input({ kind: 'surgery' }))).code).toBeUndefined();
+    await h.gql(
+      people.sarah,
+      'mutation { updateClinicSettings(values: {}, reset: ["mandatoryConsentForm"]) { key } }',
+    );
+  });
+
   it('shows history and a merged timeline, and audits the read', async () => {
     const hist = await h.gql(
       people.noah,

@@ -80,6 +80,16 @@ export class MedicalService {
     }
     return this.db.transaction(async () => {
       await this.patients.find(input.patientId);
+      if (
+        settings.mandatoryConsentForm &&
+        input.kind === 'surgery' &&
+        !(await this.repository.hasConsent(input.patientId))
+      ) {
+        throw AppError.validation(
+          'Upload a signed consent form from the last 30 days before recording surgery.',
+          'kind',
+        );
+      }
       if (input.appointmentId) {
         const appointment = await this.appointments.find(input.appointmentId);
         if (appointment.patientId !== input.patientId) {

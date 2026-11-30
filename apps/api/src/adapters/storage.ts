@@ -86,6 +86,10 @@ export class LocalStorageAdapter implements StoragePort {
     await rm(this.file('quarantine', key), { force: true });
   }
 
+  async remove(key: string): Promise<void> {
+    await rm(this.file('clean', key), { force: true });
+  }
+
   async exists(area: Area, key: string): Promise<boolean> {
     return stat(this.file(area, key)).then(
       () => true,
@@ -164,6 +168,10 @@ export class AzureBlobStorageAdapter implements StoragePort {
 
   async discard(key: string): Promise<void> {
     await this.container('quarantine').getBlobClient(key).deleteIfExists();
+  }
+
+  async remove(key: string): Promise<void> {
+    await this.container('clean').getBlobClient(key).deleteIfExists();
   }
 
   exists(area: Area, key: string): Promise<boolean> {

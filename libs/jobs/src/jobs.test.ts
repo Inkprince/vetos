@@ -46,6 +46,7 @@ const makeDeps = (over: { clock?: ProcessorDeps['clock']; crm?: null } = {}) => 
       write: vi.fn(),
       read: async (a: 'quarantine' | 'clean', k: string) => files[a].get(k)!,
       exists: async (a: 'quarantine' | 'clean', k: string) => files[a].has(k),
+      remove: vi.fn(async (k: string) => void files.clean.delete(k)),
       promote: vi.fn(async (k: string) => {
         files.clean.set(k, files.quarantine.get(k)!);
         files.quarantine.delete(k);
@@ -464,6 +465,44 @@ describe('attachments', () => {
     ['image/jpeg', Buffer.from('%PDF-'), false],
     ['text/html', Buffer.from('<'), false],
   ])('%s signature', (type, content, ok) => expect(contentMatchesType(content, type)).toBe(ok));
+});
+
+describe('retention', () => {
+  it('scrubs only removed patients past the clinic’s period, files included', async () => {
+    await inBondi(`UPDATE patients SET deleted_at = '2019-01-01' WHERE id = $1`, [ids.waffles]);
+    await inBondi(`UPDATE patients SET deleted_at = now() - interval '1 year' WHERE id = $1`, [
+      ids.miso,
+    ]);
+    await inBondi(
+      `INSERT INTO attachments (tenant_id, patient_id, category, file_name, file_url, file_type, size_bytes, status, uploaded_by)
+       VALUES ($1, $2, 'xray', 'chest.pdf', 'old-key', 'application/pdf', 1, 'ready', $3)`,
+      [ids.bondi, ids.waffles, ids.james],
+    );
+    files.clean.set('old-key', Buffer.from('x'));
+    d.storage.remove.mockRejectedValueOnce(new Error('storage down'));
+    await expect(d.p['retention.scan']({})).rejects.toThrow('1 clinics failed');
+    expect(await inBondi('SELECT 1 FROM patients WHERE purged_at IS NOT NULL')).toEqual([]);
+
+    await d.p['retention.scan']({});
+    await d.p['retention.scan']({});
+    expect(files.clean.has('old-key')).toBe(false);
+    const rows = await inBondi<{ id: string; name: string; microchip: string | null }>(
+      'SELECT id, name, microchip FROM patients WHERE purged_at IS NOT NULL',
+    );
+    expect(rows).toEqual([{ id: ids.waffles, name: 'Removed', microchip: null }]);
+    const records = await inBondi<{ notes_enc: string; diagnosis_enc: string | null }>(
+      'SELECT notes_enc, diagnosis_enc FROM medical_records WHERE patient_id = $1',
+      [ids.waffles],
+    );
+    expect(records.length).toBeGreaterThan(0);
+    const cipher = new FieldCipher(TEST_KEY);
+    for (const r of records) {
+      expect(cipher.decrypt(r.notes_enc)).toBe('Removed under the retention policy');
+      expect(r.diagnosis_enc).toBeNull();
+    }
+    expect(await inBondi('SELECT 1 FROM invoices LIMIT 1')).toHaveLength(1);
+    await inBondi('UPDATE patients SET deleted_at = NULL WHERE id = $1', [ids.miso]);
+  });
 });
 
 describe('other processors', () => {

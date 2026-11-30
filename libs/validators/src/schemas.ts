@@ -200,7 +200,7 @@ export const uploadSchema = z
   .object({
     patientId: uuid,
     recordId: uuid.nullish(),
-    category: z.enum(['xray', 'lab_report', 'referral', 'photo', 'other']),
+    category: z.enum(['xray', 'lab_report', 'referral', 'photo', 'consent', 'other']),
     fileName: requiredText('File name', 200).refine(
       // eslint-disable-next-line no-control-regex
       (v) => !/[\\/\u0000-\u001f]/.test(v),

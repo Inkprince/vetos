@@ -29,6 +29,7 @@ const CATEGORIES = [
   { value: 'xray', label: 'X-ray' },
   { value: 'lab_report', label: 'Lab report' },
   { value: 'referral', label: 'Referral letter' },
+  { value: 'consent', label: 'Consent form' },
   { value: 'photo', label: 'Photo' },
   { value: 'other', label: 'Other' },
 ];

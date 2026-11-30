@@ -129,6 +129,7 @@ function VisitForm({
           <Select
             label="Kind of visit"
             {...f.form.register('kind')}
+            error={f.error('kind')}
             options={['consultation', 'follow_up', 'surgery', 'note'].map((k) => ({
               value: k,
               label: titleCase(k),

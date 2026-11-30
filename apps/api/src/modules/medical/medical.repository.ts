@@ -221,6 +221,14 @@ export class MedicalRepository extends Repository {
     );
   }
 
+  hasConsent(patientId: string) {
+    return this.one(
+      `SELECT 1 FROM attachments WHERE patient_id = $1 AND category = 'consent' AND status = 'ready'
+         AND deleted_at IS NULL AND created_at > now() - interval '30 days' LIMIT 1`,
+      [patientId],
+    );
+  }
+
   startScan(id: string): Promise<Attachment | null> {
     return this.one(
       `UPDATE attachments SET status = 'scanning' WHERE id = $1 AND status = 'pending' RETURNING ${ATTACHMENT}`,

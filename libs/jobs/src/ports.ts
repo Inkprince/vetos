@@ -24,7 +24,10 @@ export interface StoragePort {
   write(key: string, content: Buffer, contentType: string): Promise<void>;
   /** Promotes a scanned file out of quarantine. */
   promote(key: string): Promise<void>;
+  /** Deletes a file that has not been promoted. */
   discard(key: string): Promise<void>;
+  /** Deletes a stored file. Idempotent. */
+  remove(key: string): Promise<void>;
   exists(area: 'quarantine' | 'clean', key: string): Promise<boolean>;
 }
 

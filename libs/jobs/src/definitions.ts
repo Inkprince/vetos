@@ -30,6 +30,7 @@ export const JOBS = {
   'invoices.scanOverdue': scan(5 * MINUTE),
   'reconciliation.scan': scan(),
   'attachments.scanStale': scan(),
+  'retention.scan': scan(10 * MINUTE),
   'notification.deliver': define({
     queue: 'default',
     payload: tenantJob.extend({ notificationId: z.uuid() }),
@@ -84,6 +85,8 @@ export const SCHEDULES: { name: JobName; pattern: string }[] = [
   { name: 'reconciliation.scan', pattern: '*/15 * * * *' },
   { name: 'attachments.scanStale', pattern: '*/30 * * * *' },
   { name: 'invoices.scanOverdue', pattern: '0 * * * *' },
+  // Sunday 16:00 UTC: the small hours of Monday.
+  { name: 'retention.scan', pattern: '0 16 * * 0' },
   // Sunday 22:00 UTC is Monday morning across Australia.
   { name: 'vaccinations.scan', pattern: '0 22 * * 0' },
 ];

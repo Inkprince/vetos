@@ -392,6 +392,51 @@ export function createProcessors(deps: ProcessorDeps): Processors {
         );
       }),
 
+    /**
+     * Applies each clinic's retention period to patients that were removed. Clinical text and files are
+     * destroyed; the skeleton rows stay, because invoices and the audit trail refer to them.
+     */
+    'retention.scan': () =>
+      forEachTenant(async (tenant) => {
+        const expired = await db.query<{ id: string }>(
+          `SELECT id FROM patients WHERE purged_at IS NULL
+             AND deleted_at < $1::timestamptz - make_interval(years => $2) LIMIT 200`,
+          [clock(), tenant.settings.retentionYears],
+        );
+        const scrubbed = cipher.encrypt('Removed under the retention policy');
+        for (const { id } of expired) {
+          const files = await db.query<{ file_url: string }>(
+            'SELECT file_url FROM attachments WHERE patient_id = $1',
+            [id],
+          );
+          // Files go first: if a delete fails the patient is not marked, and the next run repeats it.
+          for (const f of files) await deps.storage.remove(f.file_url);
+          await db.transaction(async () => {
+            await db.query(
+              `UPDATE medical_records SET notes_enc = $2, diagnosis_enc = NULL, summary_enc = NULL,
+                 deleted_at = COALESCE(deleted_at, now()) WHERE patient_id = $1`,
+              [id, scrubbed],
+            );
+            await db.query(
+              `UPDATE attachments SET file_name = 'Removed', deleted_at = COALESCE(deleted_at, now())
+               WHERE patient_id = $1`,
+              [id],
+            );
+            await db.query(
+              `UPDATE lab_results SET result_value = 'Removed', deleted_at = COALESCE(deleted_at, now())
+               WHERE patient_id = $1`,
+              [id],
+            );
+            await db.query(
+              `UPDATE patients SET name = 'Removed', microchip = NULL, allergies = '{}', photo_key = NULL,
+                 purged_at = now() WHERE id = $1`,
+              [id],
+            );
+          });
+          deps.logger.info('retention.purged', { patientId: id, files: files.length });
+        }
+      }),
+
     'attachment.process': ({ tenantId, attachmentId }) =>
       db.asTenant(tenantId, async () => {
         const file = await db.one<{
