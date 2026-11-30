@@ -3,10 +3,7 @@
   "name": "dev-idp",
   "sourceRoot": "infra/docker/dev-idp",
   "projectType": "application",
-  "tags": [
-    "type:app",
-    "platform:node"
-  ],
+  "tags": ["type:app", "platform:node"],
   "targets": {
     "lint": {
       "executor": "nx:run-commands",

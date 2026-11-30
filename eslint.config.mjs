@@ -19,6 +19,23 @@ export default tseslint.config(
     ],
   },
   js.configs.recommended,
+  {
+    files: ['**/*.mjs'],
+    languageOptions: {
+      globals: Object.fromEntries(
+        [
+          'process',
+          'console',
+          'fetch',
+          'URL',
+          'URLSearchParams',
+          'Buffer',
+          'setTimeout',
+          'clearTimeout',
+        ].map((g) => [g, 'readonly']),
+      ),
+    },
+  },
   ...tseslint.configs.recommended,
   {
     files: ['**/*.{ts,tsx,mjs}'],
@@ -63,7 +80,15 @@ export default tseslint.config(
     },
   },
   {
-    files: ['**/cli.ts', 'scripts/**', 'infra/docker/**', '**/schema-diff.ts', '**/*.config.*'],
+    files: [
+      'infra/docker/**/*.mjs',
+      '**/*.mjs',
+      '**/cli.ts',
+      'scripts/**',
+      'infra/docker/**',
+      '**/schema-diff.ts',
+      '**/*.config.*',
+    ],
     rules: { 'no-console': 'off' },
   },
   {
