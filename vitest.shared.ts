@@ -1,6 +1,11 @@
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const r = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+
+// Optional, gitignored: TEST_ADMIN_DATABASE_URL and TEST_REDIS_URL for non-default local ports.
+const testEnv = r('./.env.test.local');
+if (existsSync(testEnv)) process.loadEnvFile(testEnv);
 
 /** Mirrors `paths` in tsconfig.base.json. Longest specifier first, so subpaths win. */
 export const alias = [
