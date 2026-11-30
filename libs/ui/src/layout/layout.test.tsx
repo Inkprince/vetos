@@ -1,9 +1,10 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   Button,
+  CommandMenu,
   ConfirmDialog,
   Modal,
   PageHeader,
@@ -211,21 +212,154 @@ describe('toasts', () => {
 });
 
 describe('theme', () => {
-  it('switches, remembers, and applies before paint', async () => {
-    const store = new Map<string, string>();
+  const store = new Map<string, string>();
+  let deviceDark = false;
+  let reduced = false;
+  let changed: () => void = () => undefined;
+  beforeEach(() => {
+    store.clear();
+    deviceDark = false;
+    reduced = false;
     vi.stubGlobal('localStorage', {
       getItem: (k: string) => store.get(k) ?? null,
       setItem: (k: string, v: string) => store.set(k, v),
+      removeItem: (k: string) => store.delete(k),
     });
-    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    vi.stubGlobal('matchMedia', (media: string) => ({
+      matches: media.includes('reduced-motion') ? reduced : deviceDark,
+      addEventListener: (_: string, f: () => void) => (changed = f),
+      removeEventListener: () => undefined,
+    }));
+    document.documentElement.dataset['theme'] = 'light';
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete document.documentElement.dataset['theme'];
+    Reflect.deleteProperty(document, 'startViewTransition');
+  });
+  const theme = () => document.documentElement.dataset['theme'];
+
+  it('goes dark, then light, then follows the device, and remembers', async () => {
     render(<ThemeToggle />);
     await userEvent.click(screen.getByRole('button', { name: 'Dark mode' }));
-    expect(document.documentElement.dataset['theme']).toBe('dark');
-    expect(store.get('vetos-theme')).toBe('dark');
-    delete document.documentElement.dataset['theme'];
-    store.clear();
+    expect([theme(), store.get('vetos-theme')]).toEqual(['dark', 'dark']);
+    await userEvent.click(screen.getByRole('button', { name: 'Light mode' }));
+    expect([theme(), store.get('vetos-theme')]).toEqual(['light', 'light']);
+    await userEvent.click(screen.getByRole('button', { name: 'Match device' }));
+    expect(store.has('vetos-theme')).toBe(false);
+    deviceDark = true;
+    act(() => changed());
+    expect(theme()).toBe('dark');
+    expect(screen.getByRole('button', { name: 'Light mode' })).toBeInTheDocument();
+  });
+
+  it('applies the stored choice before paint', () => {
+    store.set('vetos-theme', 'dark');
     new Function(themeScript)();
-    expect(document.documentElement.dataset['theme']).toBe('dark');
-    vi.unstubAllGlobals();
+    expect(theme()).toBe('dark');
+  });
+
+  it('grows the new theme from the button, unless motion is reduced', async () => {
+    const animate = vi.fn();
+    document.documentElement.animate = animate;
+    const start = vi.fn((f: () => void) => {
+      f();
+      return { ready: Promise.resolve(), finished: Promise.resolve() };
+    });
+    Object.assign(document, { startViewTransition: start });
+    render(<ThemeToggle />);
+    await userEvent.click(screen.getByRole('button', { name: 'Dark mode' }));
+    expect(theme()).toBe('dark');
+    expect(animate).toHaveBeenCalledOnce();
+    expect(document.documentElement).not.toHaveClass('theme-reveal');
+    reduced = true;
+    await userEvent.click(screen.getByRole('button', { name: 'Light mode' }));
+    expect(theme()).toBe('light');
+    expect(start).toHaveBeenCalledOnce();
+  });
+
+  it('still switches when storage is blocked', async () => {
+    const blocked = () => {
+      throw new Error('blocked');
+    };
+    vi.stubGlobal('localStorage', { getItem: blocked, setItem: blocked, removeItem: blocked });
+    render(<ThemeToggle />);
+    await userEvent.click(screen.getByRole('button', { name: 'Dark mode' }));
+    expect(theme()).toBe('dark');
+  });
+});
+
+describe('CommandMenu', () => {
+  const items = ['Today', 'Roster', 'Reports'].map((label) => ({
+    id: label,
+    group: 'Go to',
+    label,
+    href: `/${label}`,
+    icon: Icon,
+  }));
+  const setup = (over: Partial<Parameters<typeof CommandMenu>[0]> = {}) => {
+    const props = {
+      label: 'Find',
+      placeholder: 'x',
+      query: '',
+      onQuery: vi.fn(),
+      onChoose: vi.fn(),
+      items,
+      ...over,
+    };
+    render(<CommandMenu {...props} />);
+    return props;
+  };
+
+  it('opens, moves and chooses from the keyboard', async () => {
+    const props = setup();
+    await userEvent.keyboard('{Meta>}k{/Meta}');
+    const field = screen.getByRole('combobox', { name: 'Find' });
+    await userEvent.type(field, '{ArrowDown}{ArrowDown}{ArrowDown}{ArrowUp}');
+    const option = screen.getByRole('option', { name: 'Roster' });
+    expect(option).toHaveAttribute('aria-selected', 'true');
+    expect(field).toHaveAttribute('aria-activedescendant', option.id);
+    await userEvent.keyboard('{Enter}');
+    expect(props.onChoose).toHaveBeenCalledWith(items[1]);
+    expect(screen.queryByRole('combobox')).toBeNull();
+  });
+
+  it('closes on its shortcut and on the backdrop, clearing the query', async () => {
+    const props = setup();
+    await userEvent.keyboard('{Control>}k{/Control}');
+    await userEvent.keyboard('{Control>}k{/Control}');
+    expect(screen.queryByRole('combobox')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /Find/ }));
+    await userEvent.click(screen.getByRole('dialog', { name: 'Find' }));
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(props.onQuery).toHaveBeenCalledWith('');
+  });
+
+  it('follows the pointer, and says when it is searching or finds nothing', async () => {
+    const props = setup({ items: [], query: ' zz ' });
+    await userEvent.click(screen.getByRole('button', { name: /Find/ }));
+    expect(screen.getByRole('status')).toHaveTextContent('Nothing matches “zz”.');
+    await userEvent.keyboard('{Enter}');
+    expect(props.onChoose).not.toHaveBeenCalled();
+    cleanup();
+    setup({ loading: true });
+    await userEvent.click(screen.getByRole('button', { name: /Find/ }));
+    expect(screen.getByRole('status')).toHaveTextContent('Searching');
+    await userEvent.hover(screen.getByRole('option', { name: 'Reports' }));
+    expect(screen.getByRole('option', { name: 'Reports' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  it('never opens on top of another dialog', async () => {
+    render(
+      <Modal open onClose={() => undefined} title="Busy">
+        x
+      </Modal>,
+    );
+    setup();
+    await userEvent.keyboard('{Control>}k{/Control}');
+    expect(screen.queryByRole('combobox')).toBeNull();
   });
 });

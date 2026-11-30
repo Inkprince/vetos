@@ -1,63 +1,86 @@
 'use client';
 import { useCan, useSession } from '@vetos/auth/react';
-import {
-  AppointmentsDocument,
-  BillingSummaryDocument,
-  RemoveWalkInDocument,
-  StartWalkInDocument,
-  VaccinationsDueDocument,
-  VetsDocument,
-  WalkInsDocument,
-} from '@vetos/graphql-schema';
-import { useGqlMutation, useGqlQuery } from '@vetos/graphql-schema/react';
-import {
-  AppointmentCard,
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  Modal,
-  PageHeader,
-  Select,
-  SpeciesIcon,
-  StatGrid,
-  StatTile,
-  buttonClass,
-  useToast,
-} from '@vetos/ui';
-import { formatDate, formatMoney, minutesBetween } from '@vetos/utils';
+import { BillingSummaryDocument, VaccinationsDueDocument } from '@vetos/graphql-schema';
+import { useGqlQuery } from '@vetos/graphql-schema/react';
+import { AppointmentCard, Badge, Button, Card, EmptyState, buttonClass, cn } from '@vetos/ui';
+import { formatDate, formatMoney, formatTime, localParts } from '@vetos/utils';
 import { CalendarPlus, UserPlus } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
-import { QueryBoundary, TextLink, errorMessage } from '@/components/common';
-import { WalkInDialog } from './walk-in-dialog';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { QueryBoundary, TextLink, useUrlState } from '@/components/common';
+import { Letters, Receipts, Vaccines, WaitingBench } from './illustrations';
+import { StageTrack } from './stage-track';
 import { NextStatusButton } from './status-actions';
+import {
+  STAGES,
+  type Visit,
+  firstName,
+  greeting,
+  headline,
+  inStage,
+  nextVisit,
+  useClinicDay,
+} from './waiting-room';
+import { WalkInDialog } from './walk-in-dialog';
+import { WalkInQueue } from './walk-ins';
 
+const GROUPS = [
+  { title: 'In the clinic now', stages: ['arrived', 'with-vet'] },
+  { title: 'Still to come', stages: ['due'] },
+  { title: 'Finished', stages: ['done', 'missed'] },
+];
+
+/** The desk: what needs somebody now, where every visit stands, then the day in order. */
 export function TodayScreen({ today }: { today: string }) {
-  const { tenantId, timezone, role, userId } = useSession();
+  const { name, timezone, role, userId } = useSession();
   const can = useCan();
+  const url = useUrlState();
   const [mine, setMine] = useState(role === 'vet');
   const [addWalkIn, setAddWalkIn] = useState(false);
-  const appointments = useGqlQuery(
-    AppointmentsDocument,
-    { clinicId: tenantId ?? '', dateRange: { from: today, to: today }, pagination: { first: 100 } },
-    { refetchInterval: 60_000 },
-  );
-  const billing = useGqlQuery(BillingSummaryDocument, {}, { enabled: can('billing:read') });
+  const day = useClinicDay(today);
+  const { appointments } = day;
 
-  const all = appointments.data?.appointments.edges.map((e) => e.node) ?? [];
-  const active = all.filter((a) => a.status !== 'cancelled');
-  const list = mine ? active.filter((a) => a.vet?.id === userId) : active;
-  const waiting = active.filter((a) => a.status === 'checked_in').length;
+  const visits = mine ? day.visits.filter((a) => a.vet?.id === userId) : day.visits;
+  const next = nextVisit(day.visits, role === 'vet' ? userId : null);
+  const stage = STAGES.find((s) => s.id === url.get('stage'));
+  // Moving a visit on sends its card to another group; keyboard focus follows it there.
+  const moved = useRef<string | null>(null);
+  const standing = day.visits.map((a) => `${a.id}:${a.status}`).join();
+  useEffect(() => {
+    if (!moved.current || document.activeElement !== document.body) return;
+    document.getElementById(`visit-${moved.current}`)?.focus();
+    moved.current = null;
+  }, [standing]);
+  const onMove = (id: string) => {
+    moved.current = id;
+  };
+  const ready = appointments.data !== undefined && day.walkIns.data !== undefined;
 
   return (
     <>
-      <PageHeader
-        title="Today"
-        description={formatDate(today)}
-        actions={
-          can('appointments:write') && (
-            <>
+      <section
+        aria-labelledby="page-title"
+        className="mb-8 flex flex-wrap gap-6 overflow-hidden rounded-card bg-surface-2 p-5 sm:p-8 xl:flex-nowrap"
+      >
+        <div className="flex min-w-0 flex-1 basis-80 flex-col justify-between gap-7">
+          <div>
+            <h1 id="page-title" className="heading text-lg">
+              Today
+              <span className="font-normal text-ink-2">, {formatDate(today)}</span>
+            </h1>
+            <p className="mt-5 text-ink-2" suppressHydrationWarning>
+              {greeting(localParts(new Date(), timezone).hour)}, {firstName(name)}
+            </p>
+            <p className="display mt-1 max-w-lg text-4xl text-balance sm:text-5xl">
+              {ready ? headline(day, next, (iso) => formatTime(iso, timezone)) : 'Loading the day'}
+            </p>
+          </div>
+          {can('appointments:write') && (
+            <div className="flex flex-wrap gap-3">
+              <Link href="/calendar?new=1" className={buttonClass()}>
+                <CalendarPlus aria-hidden className="size-5" />
+                New appointment
+              </Link>
               <Button
                 variant="secondary"
                 icon={<UserPlus aria-hidden className="size-5" />}
@@ -65,96 +88,70 @@ export function TodayScreen({ today }: { today: string }) {
               >
                 Add walk-in
               </Button>
-              <Link href="/calendar?new=1" className={buttonClass()}>
-                <CalendarPlus aria-hidden className="size-5" />
-                New appointment
-              </Link>
-            </>
-          )
-        }
+            </div>
+          )}
+        </div>
+        <Tiles waiting={day.waiting} emergencies={day.emergencies} />
+      </section>
+
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="stages" className="heading text-xl">
+          {mine ? 'Where my visits stand' : 'Where every visit stands'}
+        </h2>
+        {role === 'vet' && (
+          <Button variant="secondary" size="sm" onClick={() => setMine((v) => !v)}>
+            {mine ? 'Show everyone' : 'Show only mine'}
+          </Button>
+        )}
+      </div>
+      <StageTrack
+        labelledBy="stages"
+        visits={visits}
+        selected={stage?.id ?? null}
+        onSelect={(id) => url.set({ stage: id })}
       />
 
-      <StatGrid className="mb-8">
-        <StatTile label="Appointments today" value={String(active.length)} />
-        <StatTile label="Waiting now" value={String(waiting)} />
-        {can('billing:read') && (
-          <>
-            <StatTile
-              label="Collected today"
-              value={
-                billing.data ? formatMoney(billing.data.billingSummary.collectedTodayCents) : '…'
-              }
-            />
-            <StatTile
-              label="Overdue"
-              value={billing.data ? formatMoney(billing.data.billingSummary.overdueCents) : '…'}
-              {...(billing.data?.billingSummary.overdueCount
-                ? {
-                    detail: `${billing.data.billingSummary.overdueCount} invoices`,
-                    tone: 'bad' as const,
-                  }
-                : {})}
-            />
-          </>
-        )}
-      </StatGrid>
-
-      <div className="grid gap-8 xl:grid-cols-[1fr_24rem]">
-        <section aria-labelledby="schedule">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h2 id="schedule" className="heading text-xl">
-              {mine ? 'My schedule' : 'Schedule'}
-            </h2>
-            {role === 'vet' && (
-              <Button variant="secondary" size="sm" onClick={() => setMine((v) => !v)}>
-                {mine ? 'Show everyone' : 'Show only mine'}
-              </Button>
-            )}
-          </div>
+      <div className="mt-8 grid gap-8 xl:grid-cols-[1fr_24rem]">
+        <div className="flex min-w-0 flex-col gap-8">
           <QueryBoundary query={appointments}>
             {() =>
-              list.length === 0 ? (
+              stage ? (
+                <VisitList
+                  title={stage.label}
+                  visits={visits.filter((a) => inStage(stage, a))}
+                  showVet={!mine}
+                  onMove={onMove}
+                  action={
+                    <Button variant="ghost" size="sm" onClick={() => url.set({ stage: null })}>
+                      Show every visit
+                    </Button>
+                  }
+                />
+              ) : visits.length === 0 ? (
                 <Card>
                   <EmptyState title="No appointments today">
                     Walk-ins and new bookings will appear here.
                   </EmptyState>
                 </Card>
               ) : (
-                <ul className="flex flex-col gap-3">
-                  {list.map((a) => (
-                    <li key={a.id}>
-                      <AppointmentCard
-                        startTime={a.startTime}
-                        endTime={a.endTime}
-                        timezone={timezone}
-                        status={a.status}
-                        type={a.type}
-                        patientName={a.patient?.name ?? 'Unknown patient'}
-                        species={a.patient?.species ?? 'other'}
-                        ownerName={a.patient?.owner?.fullName ?? null}
-                        vetName={mine ? null : (a.vet?.fullName ?? null)}
-                        reason={a.reason}
-                        allergies={a.patient?.allergies ?? []}
-                        action={
-                          <div className="flex items-center gap-3">
-                            <TextLink
-                              href={`/patients/${a.patient?.id ?? ''}${a.status === 'in_progress' ? `/visit?appointment=${a.id}` : ''}`}
-                            >
-                              {a.status === 'in_progress' && can('records:write')
-                                ? 'Write notes'
-                                : 'Open record'}
-                            </TextLink>
-                            <NextStatusButton appointment={a} />
-                          </div>
-                        }
-                      />
-                    </li>
-                  ))}
-                </ul>
+                GROUPS.map((g) => {
+                  const list = visits.filter((a) =>
+                    STAGES.some((s) => g.stages.includes(s.id) && inStage(s, a)),
+                  );
+                  return list.length === 0 ? null : (
+                    <VisitList
+                      key={g.title}
+                      title={g.title}
+                      visits={list}
+                      showVet={!mine}
+                      onMove={onMove}
+                    />
+                  );
+                })
               )
             }
           </QueryBoundary>
-        </section>
+        </div>
         <div className="flex flex-col gap-8">
           <WalkInQueue />
           <VaccinationsDue />
@@ -165,120 +162,157 @@ export function TodayScreen({ today }: { today: string }) {
   );
 }
 
-function WalkInQueue() {
-  const can = useCan();
-  const toast = useToast();
-  const query = useGqlQuery(WalkInsDocument, {}, { refetchInterval: 30_000 });
-  const [starting, setStarting] = useState<{ id: string; name: string } | null>(null);
-  const remove = useGqlMutation(RemoveWalkInDocument, {
-    invalidates: [WalkInsDocument],
-    onError: (e) => toast.error(errorMessage(e)),
-  });
+function Tile({
+  href,
+  title,
+  detail,
+  tone,
+  alert,
+  children,
+}: {
+  href: string;
+  title: string;
+  detail: string;
+  tone: 'paper' | 'lime' | 'forest';
+  alert?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <section aria-labelledby="walk-ins">
-      <h2 id="walk-ins" className="mb-3 heading text-xl">
-        Walk-in queue
-      </h2>
-      <Card className="p-0">
-        <QueryBoundary query={query}>
-          {({ walkIns }) =>
-            walkIns.length === 0 ? (
-              <p className="p-5 text-ink-2">Nobody is waiting.</p>
-            ) : (
-              <ol>
-                {walkIns.map((w) => (
-                  <li
-                    key={w.id}
-                    className="flex flex-col gap-2 border-b border-line p-4 last:border-0"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="flex items-center gap-2 font-semibold">
-                          <SpeciesIcon
-                            species={w.patient?.species ?? 'other'}
-                            className="text-ink-2"
-                          />
-                          {w.patient?.name}
-                        </p>
-                        <p className="text-ink-2">{w.reason}</p>
-                        <p className="text-sm text-ink-2">
-                          Waiting {Math.max(0, minutesBetween(new Date(w.arrivedAt), new Date()))}{' '}
-                          min
-                        </p>
-                      </div>
-                      {w.priority !== 'routine' && (
-                        <Badge tone={w.priority === 'emergency' ? 'bad' : 'warn'}>
-                          {w.priority === 'emergency' ? 'Emergency' : 'Urgent'}
-                        </Badge>
-                      )}
-                    </div>
-                    {can('appointments:write') && (
-                      <div className="flex gap-2">
-                        <Button
-                          size="sm"
-                          onClick={() => setStarting({ id: w.id, name: w.patient?.name ?? '' })}
-                        >
-                          See now
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          loading={remove.isPending && remove.variables.id === w.id}
-                          onClick={() => remove.mutate({ id: w.id })}
-                        >
-                          Left
-                        </Button>
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            )
-          }
-        </QueryBoundary>
-      </Card>
-      {starting && <StartWalkIn {...starting} onClose={() => setStarting(null)} />}
-    </section>
+    <Link
+      href={href}
+      className={cn(
+        'group flex min-h-24 min-w-44 flex-1 flex-col justify-between overflow-hidden rounded-card p-5 transition duration-300 ease-out-soft hover:-translate-y-1 sm:min-h-64 xl:w-48 xl:flex-none',
+        // Art direction, not theme: the drawings are inked for these three grounds.
+        tone === 'paper' && 'bg-[#fffdf8] text-[#0c1c15]',
+        tone === 'lime' && 'bg-[#a8e86b] text-[#0c1c15]',
+        tone === 'forest' && 'bg-[#0f3d2e] text-[#f0ebe6]',
+      )}
+    >
+      <span>
+        <span className="heading block text-2xl">{title}</span>
+        <span className={cn('mt-1.5 block text-sm', alert && 'font-bold')}>{detail}</span>
+      </span>
+      <span className="-mx-1 mt-4 -mb-5 block transition duration-500 ease-spring group-hover:-translate-y-1 max-sm:hidden">
+        {children}
+      </span>
+    </Link>
   );
 }
 
-function StartWalkIn({ id, name, onClose }: { id: string; name: string; onClose: () => void }) {
-  const toast = useToast();
-  const vets = useGqlQuery(VetsDocument, {});
-  const [vetId, setVetId] = useState('');
-  const [error, setError] = useState<string>();
-  const start = useGqlMutation(StartWalkInDocument, {
-    invalidates: [WalkInsDocument, AppointmentsDocument],
-    onSuccess: () => {
-      toast.success(`${name} is checked in.`);
-      onClose();
-    },
-    onError: (e) => setError(errorMessage(e)),
-  });
+function Tiles({ waiting, emergencies }: { waiting: number; emergencies: number }) {
+  const can = useCan();
+  const billing = useGqlQuery(BillingSummaryDocument, {}, { enabled: can('billing:read') });
+  const { data } = useGqlQuery(VaccinationsDueDocument, { withinDays: 30 });
+  const due = data?.vaccinationsDue.length;
+  const money = billing.data?.billingSummary;
   return (
-    <Modal
-      open
-      onClose={onClose}
-      size="sm"
-      title={`Who will see ${name}?`}
-      footer={
-        <Button
-          loading={start.isPending}
-          onClick={() => (vetId ? start.mutate({ id, vetId }) : setError('Choose a vet.'))}
+    <div className="flex min-w-0 flex-[2] basis-full flex-wrap gap-4 sm:basis-[36rem] xl:flex-none xl:basis-auto">
+      <Tile
+        href="/queue"
+        tone="lime"
+        title="Waiting room"
+        alert={emergencies > 0}
+        detail={
+          emergencies > 0
+            ? `${waiting} waiting, ${emergencies} ${emergencies === 1 ? 'emergency' : 'emergencies'}`
+            : waiting === 0
+              ? 'Nobody waiting'
+              : `${waiting} waiting`
+        }
+      >
+        <WaitingBench />
+      </Tile>
+      <Tile
+        href="#vaccinations"
+        tone="paper"
+        title="Vaccinations"
+        detail={due === undefined ? 'Checking' : due === 0 ? 'None due this month' : `${due} due`}
+      >
+        <Vaccines />
+      </Tile>
+      {can('billing:read') ? (
+        <Tile
+          href="/billing"
+          tone="forest"
+          title="Billing"
+          detail={
+            money
+              ? `${formatMoney(money.collectedTodayCents)} collected today, ${formatMoney(money.overdueCents)} overdue`
+              : 'Checking'
+          }
         >
-          Check in
-        </Button>
-      }
-    >
-      <Select
-        label="Vet"
-        placeholder="Choose a vet"
-        value={vetId}
-        onChange={(e) => setVetId(e.target.value)}
-        error={error}
-        options={(vets.data?.vets ?? []).map((v) => ({ value: v.id, label: v.fullName }))}
-      />
-    </Modal>
+          <Receipts />
+        </Tile>
+      ) : (
+        can('messages:read') && (
+          <Tile href="/messages" tone="forest" title="Messages" detail="From pet owners">
+            <Letters />
+          </Tile>
+        )
+      )}
+    </div>
+  );
+}
+
+function VisitList({
+  title,
+  visits,
+  showVet,
+  onMove,
+  action,
+}: {
+  title: string;
+  visits: readonly Visit[];
+  showVet: boolean;
+  onMove: (id: string) => void;
+  action?: ReactNode;
+}) {
+  const { timezone } = useSession();
+  const can = useCan();
+  return (
+    <section aria-label={title}>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="heading text-xl">{title}</h2>
+        {action}
+      </div>
+      {visits.length === 0 ? (
+        <Card>
+          <EmptyState title="No visits here right now" />
+        </Card>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {visits.map((a) => (
+            <li key={a.id} id={`visit-${a.id}`} tabIndex={-1} className="rounded-card">
+              <AppointmentCard
+                startTime={a.startTime}
+                endTime={a.endTime}
+                timezone={timezone}
+                status={a.status}
+                type={a.type}
+                patientName={a.patient?.name ?? 'Unknown patient'}
+                species={a.patient?.species ?? 'other'}
+                ownerName={a.patient?.owner?.fullName ?? null}
+                vetName={showVet ? (a.vet?.fullName ?? null) : null}
+                reason={a.reason}
+                allergies={a.patient?.allergies ?? []}
+                action={
+                  <div className="flex items-center gap-3">
+                    <TextLink
+                      href={`/patients/${a.patient?.id ?? ''}${a.status === 'in_progress' ? `/visit?appointment=${a.id}` : ''}`}
+                    >
+                      {a.status === 'in_progress' && can('records:write')
+                        ? 'Write notes'
+                        : 'Open record'}
+                    </TextLink>
+                    <NextStatusButton appointment={a} onMove={() => onMove(a.id)} />
+                  </div>
+                }
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -288,8 +322,8 @@ function VaccinationsDue() {
   if (list.length === 0) return null;
   const today = new Date().toISOString().slice(0, 10);
   return (
-    <section aria-labelledby="vaccinations">
-      <h2 id="vaccinations" className="mb-3 heading text-xl">
+    <section aria-labelledby="vaccinations" className="scroll-mt-24">
+      <h2 id="vaccinations" className="mb-3 scroll-mt-24 heading text-xl">
         Vaccinations due
       </h2>
       <Card className="p-0">

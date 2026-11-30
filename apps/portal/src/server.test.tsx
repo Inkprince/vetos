@@ -7,6 +7,7 @@ import { render, screen } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { contrastRatio } from '@vetos/ui';
 import { server } from '../test/server';
 
 interface PageModule {
@@ -217,7 +218,7 @@ describe('routes', () => {
 
 describe('public pages', () => {
   it('lists clinics, and sends a signed-in owner home', async () => {
-    const { default: Home } = await import('./app/page');
+    const { default: Home } = await import('./app/(marketing)/page');
     server.use(
       mockOperation(
         PublicClinicsDocument,
@@ -242,14 +243,14 @@ describe('public pages', () => {
   });
 
   it('stays up when clinics cannot be loaded', async () => {
-    const { default: Home } = await import('./app/page');
+    const { default: Home } = await import('./app/(marketing)/page');
     server.use(mockFailure(PublicClinicsDocument, 'network', gql));
     render(await Home());
     expect(screen.getByText('Clinics could not be loaded')).toBeInTheDocument();
   });
 
   it('presents a clinic, its hours and metadata', async () => {
-    const { default: Page, generateMetadata } = await import('./app/c/[slug]/page');
+    const { default: Page, generateMetadata } = await import('./app/(marketing)/c/[slug]/page');
     server.use(mockOperation(PublicClinicDocument, () => ({ publicClinic: clinic }), gql));
     const params = Promise.resolve({ slug: 'bondi' });
     render(await Page({ params }));
@@ -268,7 +269,7 @@ describe('public pages', () => {
   });
 
   it('answers an unknown clinic with not found, and other failures as failures', async () => {
-    const { default: Page } = await import('./app/c/[slug]/page');
+    const { default: Page } = await import('./app/(marketing)/c/[slug]/page');
     const params = Promise.resolve({ slug: 'x' });
     server.use(mockFailure(PublicClinicDocument, { message: 'x', code: 'NOT_FOUND' }, gql));
     await expect(Page({ params })).rejects.toThrow('NEXT_NOT_FOUND');
@@ -276,8 +277,65 @@ describe('public pages', () => {
     await expect(Page({ params })).rejects.toThrow('could not reach');
   });
 
+  it('tells clinics what VetOS does, with a contact only when there is one', async () => {
+    const { default: Page } = await import('./app/(marketing)/for-clinics/page');
+    const { unmount } = render(<Page />);
+    expect(
+      screen.getByRole('heading', { level: 1, name: /run the whole clinic from one screen/ }),
+    ).toBeInTheDocument();
+    for (const link of screen.getAllByRole('link', { name: /staff\s*sign-in/i }))
+      expect(link).toHaveAttribute('href', expect.stringContaining('http://web.test'));
+    expect(screen.queryByRole('link', { name: 'Email us' })).toBeNull();
+    unmount();
+    vi.stubEnv('CONTACT_EMAIL', 'hello@vetos.test');
+    render(<Page />);
+    expect(screen.getByRole('link', { name: 'Email us' })).toHaveAttribute(
+      'href',
+      'mailto:hello@vetos.test',
+    );
+    vi.unstubAllEnvs();
+  });
+
+  it('says a sliding sentence once, however many letters move', async () => {
+    const { SlidingWords } = await import('./components/marketing/parts');
+    render(
+      <SlidingWords words="all in one" boxed="place">
+        x
+      </SlidingWords>,
+    );
+    expect(screen.getByRole('heading', { name: 'all in one place' })).toBeInTheDocument();
+  });
+
+  it('draws the same blob for the same seed', async () => {
+    const { blobPath } = await import('./components/marketing/scribbles');
+    expect(blobPath(9)).toBe(blobPath(9));
+    expect(blobPath(9)).not.toBe(blobPath(10));
+    expect(blobPath(9)).not.toContain('NaN');
+  });
+
+  it('keeps a clinic poster readable whatever colour the clinic chose', async () => {
+    const { default: Page } = await import('./app/(marketing)/c/[slug]/page');
+    for (const primaryColour of ['#ffff00', 'not a colour']) {
+      server.use(
+        mockOperation(
+          PublicClinicDocument,
+          () => ({ publicClinic: { ...clinic, branding: { ...clinic.branding, primaryColour } } }),
+          gql,
+        ),
+      );
+      const { container, unmount } = render(
+        await Page({ params: Promise.resolve({ slug: `s${primaryColour.length}` }) }),
+      );
+      const poster = container
+        .querySelector<HTMLElement>('.mk-hero__card')!
+        .style.getPropertyValue('--mk-clinic');
+      expect(contrastRatio(poster, '#ffffff')).toBeGreaterThanOrEqual(7);
+      unmount();
+    }
+  });
+
   it('explains sign-in problems and never forwards a hostile return address', async () => {
-    const { default: Login } = await import('./app/login/page');
+    const { default: Login } = await import('./app/(marketing)/login/page');
     render(
       await Login({ searchParams: Promise.resolve({ error: 'access', returnTo: '//evil.test' }) }),
     );
@@ -311,10 +369,11 @@ describe('public pages', () => {
     expect(robots().rules).toMatchObject({ disallow: '/' });
     expect((await sitemap()).map((s) => s.url)).toEqual([
       'http://portal.test',
+      'http://portal.test/for-clinics',
       'http://portal.test/c/bondi',
     ]);
     server.use(mockFailure(PublicClinicsDocument, 'network', gql));
-    expect(await sitemap()).toHaveLength(1);
+    expect(await sitemap()).toHaveLength(2);
   });
 
   it('renders the fixed pages', async () => {

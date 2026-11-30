@@ -203,6 +203,13 @@
   }
 }
 
+/* The theme switch grows the new theme over the old one; see theme-toggle.tsx. */
+.theme-reveal::view-transition-old(root),
+.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @utility animate-rise {
   @media (prefers-reduced-motion: no-preference) {
     animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;

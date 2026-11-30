@@ -1,7 +1,14 @@
 import { createAuthProxy, loadWebAuthConfig } from '@vetos/auth/next';
 
 const origin = (value: string | undefined): string[] => (value ? [new URL(value).origin] : []);
-const PUBLIC = new Set(['/', '/login', '/forbidden', '/sitemap.xml', '/robots.txt']);
+const PUBLIC = new Set([
+  '/',
+  '/for-clinics',
+  '/login',
+  '/forbidden',
+  '/sitemap.xml',
+  '/robots.txt',
+]);
 
 const proxy = createAuthProxy({
   config: () => loadWebAuthConfig('portal'),

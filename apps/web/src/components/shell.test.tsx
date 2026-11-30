@@ -1,6 +1,18 @@
 import { ROLE_PERMISSIONS, type Role } from '@vetos/auth';
-import { MessageThreadsDocument, NotificationsDocument } from '@vetos/graphql-schema';
-import { connection, mockOperation } from '@vetos/graphql-schema/testing';
+import {
+  AppointmentsDocument,
+  InvoicesDocument,
+  MessageThreadsDocument,
+  NotificationsDocument,
+  PatientsDocument,
+  WalkInsDocument,
+} from '@vetos/graphql-schema';
+import {
+  appointmentFixture,
+  connection,
+  mockOperation,
+  patientFixture,
+} from '@vetos/graphql-schema/testing';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
@@ -12,14 +24,17 @@ import ErrorPage from '../app/error';
 import { Shell, navFor } from './shell';
 
 const labels = (role: Role, clinic = true) =>
-  navFor((p) => ROLE_PERMISSIONS[role].includes(p), clinic, 0).flatMap((s) =>
-    s.items.map((i) => i.label),
-  );
+  navFor((p) => ROLE_PERMISSIONS[role].includes(p), clinic, {
+    unread: 0,
+    waiting: 0,
+    emergencies: 0,
+  }).flatMap((s) => s.items.map((i) => i.label));
 
 describe('navigation by role', () => {
   it('offers only what each role can open', () => {
     expect(labels('receptionist')).toEqual([
       'Today',
+      'Waiting room',
       'Calendar',
       'Patients',
       'Billing',
@@ -43,6 +58,7 @@ describe('navigation by role', () => {
 
 describe('Shell', () => {
   beforeEach(() => {
+    localStorage.clear();
     document.cookie = 'vetos_web_csrf=tok';
     server.use(
       mockOperation(NotificationsDocument, () => ({
@@ -53,6 +69,29 @@ describe('Shell', () => {
         messageThreads: connection([
           { id: 't', subject: 's', lastMessageAt: '', unreadCount: 3, owner: null },
         ]),
+      })),
+      mockOperation(AppointmentsDocument, () => ({
+        appointments: connection([
+          appointmentFixture({ id: 'a1', status: 'checked_in' }),
+          appointmentFixture({
+            id: 'a2',
+            status: 'confirmed',
+            vet: { id: 'v2', fullName: 'Dr Amara', role: 'vet' },
+            patient: { ...patientFixture({ id: 'p3', name: 'Miso' }), owner: null },
+          }),
+        ]),
+      })),
+      mockOperation(WalkInsDocument, () => ({
+        walkIns: [
+          {
+            id: 'w1',
+            reason: 'Collapsed',
+            priority: 'emergency',
+            arrivedAt: new Date().toISOString(),
+            position: 1,
+            patient: null,
+          },
+        ],
       })),
     );
   });
@@ -74,10 +113,66 @@ describe('Shell', () => {
     );
   });
 
-  it('finds a patient from any page', async () => {
+  it('shows who is waiting and the next visit on every page', async () => {
     renderScreen(<Shell clinics={[]}>x</Shell>);
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Find a patient' }), ' bis {Enter}');
-    expect(address()).toBe('/patients?q=bis');
+    const queue = await screen.findByRole('link', { name: /Waiting room\s*2 waiting/ });
+    expect(queue).toHaveAttribute('href', '/queue');
+    expect(screen.getByRole('link', { name: /Miso/ })).toHaveAttribute('href', '/patients/p3');
+  });
+
+  it('shows a vet only their own next visit', async () => {
+    renderScreen(<Shell clinics={[]}>x</Shell>, 'vet');
+    await screen.findByRole('link', { name: /2 waiting/ });
+    expect(screen.queryByRole('link', { name: /Miso/ })).toBeNull();
+  });
+
+  it('keeps settings folded until asked, and remembers', async () => {
+    const { unmount } = renderScreen(<Shell clinics={[]}>x</Shell>);
+    const group = screen.getByRole('button', { name: 'Settings' });
+    expect(screen.queryByRole('link', { name: 'Price list' })).toBeNull();
+    await userEvent.click(group);
+    expect(screen.getByRole('link', { name: 'Price list' })).toBeInTheDocument();
+    unmount();
+    renderScreen(<Shell clinics={[]}>x</Shell>);
+    expect(await screen.findByRole('link', { name: 'Price list' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    expect(screen.queryByRole('link', { name: 'Price list' })).toBeNull();
+  });
+
+  it('finds a patient, an invoice or a page from anywhere', async () => {
+    server.use(
+      mockOperation(PatientsDocument, () => ({
+        patients: connection([
+          { ...patientFixture({ id: 'p1' }), owner: { id: 'o', fullName: 'David', phone: null } },
+        ]),
+      })),
+      mockOperation(InvoicesDocument, () => ({ invoices: connection([]) })),
+    );
+    renderScreen(<Shell clinics={[]}>x</Shell>);
+    await userEvent.keyboard('{Control>}k{/Control}');
+    const field = screen.getByRole('combobox', { name: 'Find a patient or page' });
+    expect(screen.getByRole('option', { name: /Today/ })).toBeInTheDocument();
+    await userEvent.type(field, 'bis');
+    expect(await screen.findByRole('option', { name: /Biscuit.*David/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await userEvent.keyboard('{Enter}');
+    expect(address()).toBe('/patients/p1');
+    expect(screen.queryByRole('combobox', { name: 'Find a patient or page' })).toBeNull();
+
+    await userEvent.click(screen.getByRole('button', { name: /Find a patient or page/ }));
+    await userEvent.type(screen.getByRole('combobox', { name: /Find/ }), 'roster');
+    await userEvent.click(await screen.findByRole('option', { name: /Roster/ }));
+    expect(address()).toBe('/roster');
+  });
+
+  it('offers a group admin pages only, and searches nothing', async () => {
+    renderScreen(<Shell clinics={[]}>x</Shell>, 'group_admin', { tenantId: null });
+    await userEvent.click(screen.getByRole('button', { name: /Find a page/ }));
+    await userEvent.type(screen.getByRole('combobox', { name: 'Find a page' }), 'polic');
+    expect(screen.getByRole('option', { name: /Group policies/ })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Notifications/ })).toBeNull();
   });
 
   it('switches clinic with a full reload, and says when it cannot', async () => {

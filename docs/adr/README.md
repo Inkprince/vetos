@@ -21,3 +21,4 @@ Each record says what was decided, why, and what it costs.
 | [0015](0015-tooling.md)                  | Tooling versions and overrides                                  |
 | [0016](0016-prd-interpretations.md)      | Smaller PRD interpretations                                     |
 | [0017](0017-design-system.md)            | How the design system was combined                              |
+| [0018](0018-desk-and-marketing.md)       | The clinic desk and the marketing pages                         |

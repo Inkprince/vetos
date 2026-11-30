@@ -4,11 +4,10 @@
 
 ## Context
 
-The brief asks for a system that combines two earlier projects: the "oluwaseunoso" portfolio and "LevyPass". Google Drive held the
-LevyPass pitch decks and nothing for the portfolio, so the two local projects were read instead (read-only, design files only).
+The brief asks for a system that combines two earlier projects by the author: a portfolio and LevyPass.
 
-The portfolio's README says its style follows an existing agency site. Only generic properties came from it (a dark-mode contrast
-approach, an italic serif accent, pastel tags, easing). Its layouts, wording and artwork did not. All VetOS artwork is original.
+Only general properties of the portfolio are used here (a dark-mode contrast approach, an italic serif accent, pastel tags, easing). All
+VetOS artwork is original.
 
 ## Decision
 

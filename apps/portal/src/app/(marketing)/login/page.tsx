@@ -1,8 +1,10 @@
 import { safeReturnTo } from '@vetos/auth/next';
-import { Alert, Card, buttonClass } from '@vetos/ui';
+import { Alert } from '@vetos/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
+import { Blob } from '@/components/marketing/scribbles';
+import { DogFace } from '@/components/marketing/stickers';
 
 export const metadata: Metadata = { title: 'Sign in', robots: { index: false } };
 
@@ -22,12 +24,15 @@ export default async function LoginPage({
   const target = safeReturnTo(returnTo);
   const query = new URLSearchParams({ returnTo: target === '/' ? '/home' : target });
   return (
-    <main id="main" className="flex min-h-dvh items-center justify-center p-4">
-      <Card className="w-full max-w-md p-8">
+    <main id="main" className="mk-login">
+      <Blob seed={14} lobes={6} depth={0.3} className="mk-login__blob" />
+      <div className="mk-login__card">
+        <DogFace className="mk-login__sticker" />
         <Link href="/" className="mb-8 inline-block">
           <Logo />
+          <span className="sr-only">, home</span>
         </Link>
-        <h1 className="display text-3xl">Sign in</h1>
+        <h1 className="mk-display">sign in</h1>
         {error && (
           <Alert tone="bad" className="mt-5">
             {ERRORS[error] ?? ERRORS['state']}
@@ -35,18 +40,18 @@ export default async function LoginPage({
         )}
         <a
           href={`/api/auth/login?${query}`}
-          className={buttonClass('primary', 'md', 'mt-6 w-full')}
+          className="mk-pill mk-pill--lime mt-7 w-full justify-center"
         >
           Sign in
         </a>
-        <p className="mt-6 text-ink-2">
+        <p className="mt-6">
           First visit?{' '}
-          <Link href="/" className="font-semibold text-brand-ink underline underline-offset-4">
+          <Link href="/#clinics" className="font-bold underline underline-offset-4">
             Choose your clinic
           </Link>{' '}
           to create an account.
         </p>
-      </Card>
+      </div>
     </main>
   );
 }

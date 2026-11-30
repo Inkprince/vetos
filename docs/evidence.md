@@ -7,9 +7,9 @@ They show the shape of the system. They are not Azure figures. The latency figur
 
 | Suite                                                                    | Result                                                    |
 | ------------------------------------------------------------------------ | --------------------------------------------------------- |
-| Unit, component, integration and API (Vitest, real PostgreSQL and Redis) | 569 passed                                                |
+| Unit, component, integration and API (Vitest, real PostgreSQL and Redis) | 593 passed                                                |
 | End-to-end, accessibility, responsive (Playwright, Chromium)             | 22 passed                                                 |
-| Line coverage                                                            | 95.1% (statements 94.3%, branches 85.6%, functions 91.8%) |
+| Line coverage                                                            | 95.2% (statements 94.5%, branches 85.9%, functions 92.0%) |
 | `npm audit`                                                              | 0 vulnerabilities                                         |
 | `terraform validate`, `actionlint`                                       | clean                                                     |
 
@@ -55,6 +55,8 @@ Kept here because they explain parts of the design.
 | Axe                     | A button's accessible name did not contain its visible text                                 | Renamed                                                   |
 | Looking at a phone      | The portal hero's text crossed its artwork, which axe cannot see                            | Artwork moves below the text on small screens             |
 | Second Playwright run   | Two flows failed on data left by the first, so a CI retry would fail too                    | Unique text per run, and a free calendar slot             |
+| Today test              | A visit moved to another group took keyboard focus away with it                             | Focus follows the card                                    |
+| Page test               | "run the" and "whole clinic" were read as one word                                          | Real spaces between headline lines                        |
 | Review                  | Firefox is known not to drag a `<button>` (not run here)                                    | Calendar events are focusable elements with a button role |
 
 ## Not verified

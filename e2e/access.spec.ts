@@ -58,6 +58,8 @@ test.describe('access control', () => {
 
 const WEB_PAGES = [
   '/',
+  '/?stage=due',
+  '/queue',
   '/calendar',
   '/calendar?view=month',
   '/patients',
@@ -75,6 +77,7 @@ const WEB_PAGES = [
   '/settings/jobs',
   '/settings/notifications',
 ];
+const PUBLIC_PAGES = ['/', '/for-clinics', '/c/bondi-harbour', '/c/fremantle-paws', '/login'];
 const PORTAL_PAGES = [
   '/home',
   '/book',
@@ -122,7 +125,7 @@ for (const theme of ['light', 'dark'] as const) {
 
     test('portal', async ({ page }) => {
       test.setTimeout(120_000);
-      for (const path of ['/', '/c/bondi-harbour', '/login']) {
+      for (const path of PUBLIC_PAGES) {
         await page.goto(PORTAL + path);
         await expectAccessible(page);
       }
@@ -153,6 +156,7 @@ test.describe('responsive layout', () => {
           ]).toEqual([path, 0]);
         }
       };
+      await check(PORTAL, PUBLIC_PAGES);
       await signIn(page, WEB, 'Sarah Lindqvist');
       await check(WEB, WEB_PAGES);
       await signIn(page, PORTAL, 'David Marsh');

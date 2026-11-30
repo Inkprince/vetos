@@ -1,9 +1,10 @@
 'use client';
-import { Menu } from 'lucide-react';
+import { ChevronDown, Menu } from 'lucide-react';
 import {
   type ComponentType,
   type KeyboardEvent,
   type ReactNode,
+  useEffect,
   useId,
   useRef,
   useState,
@@ -44,10 +45,16 @@ export interface NavItem {
   label: string;
   icon: ComponentType<{ className?: string }>;
   badge?: number;
+  /** What the badge counts, for screen readers. */
+  badgeLabel?: string;
+  /** Draws the eye: somebody needs attention now. */
+  urgent?: boolean;
 }
 
 export interface NavSection {
   title?: string;
+  /** Starts closed, and remembers being opened. Always open while it holds the current page. */
+  folded?: boolean;
   items: NavItem[];
 }
 
@@ -68,6 +75,33 @@ export function activeHref(pathname: string, sections: readonly NavSection[]): s
   return matches.sort((a, b) => b.length - a.length)[0] ?? null;
 }
 
+const FOLD_KEY = 'vetos-nav';
+
+/** Which folded groups this person has opened, kept in the browser. */
+function useOpenGroups(): [ReadonlySet<string>, (title: string) => void] {
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => {
+    try {
+      const stored: unknown = JSON.parse(localStorage.getItem(FOLD_KEY) ?? '[]');
+      if (Array.isArray(stored)) setOpened(new Set(stored.map(String)));
+    } catch {
+      // Storage is blocked or corrupt: groups simply start closed.
+    }
+  }, []);
+  const toggle = (title: string) =>
+    setOpened((current) => {
+      const next = new Set(current);
+      if (!next.delete(title)) next.add(title);
+      try {
+        localStorage.setItem(FOLD_KEY, JSON.stringify([...next]));
+      } catch {
+        // Private browsing: remembered for this page only.
+      }
+      return next;
+    });
+  return [opened, toggle];
+}
+
 function NavList({
   sections,
   pathname,
@@ -79,45 +113,82 @@ function NavList({
   Link: LinkComponent;
   onNavigate?: () => void;
 }) {
+  const id = useId();
   const current = activeHref(pathname, sections);
+  const [opened, toggle] = useOpenGroups();
   return (
     <div className="flex flex-col gap-5">
-      {sections.map((section, index) => (
-        <div key={section.title ?? index}>
-          {section.title && (
-            <h2 className="px-4 pb-2 text-sm font-medium text-ink-2">{section.title}</h2>
-          )}
-          <ul className="flex flex-col gap-0.5">
-            {section.items.map(({ href, label, icon: Icon, badge }) => {
-              const active = href === current;
-              return (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    aria-current={active ? 'page' : undefined}
-                    {...(onNavigate ? { onClick: onNavigate } : {})}
-                    className={cn(
-                      'flex min-h-11 items-center gap-3 rounded-full px-4 transition duration-300 ease-out-soft',
-                      active
-                        ? 'bg-brand font-semibold text-on-brand'
-                        : 'text-ink hover:translate-x-0.5 hover:bg-surface-2',
-                    )}
+      {sections.map((section, index) => {
+        const { title, folded, items } = section;
+        const holdsCurrent = items.some((i) => i.href === current);
+        const open = !folded || holdsCurrent || opened.has(title ?? '');
+        const list = `${id}-${index}`;
+        return (
+          <div key={title ?? index}>
+            {title && (
+              <h2 className="text-sm font-medium text-ink-2">
+                {folded ? (
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-controls={list}
+                    disabled={holdsCurrent}
+                    onClick={() => toggle(title)}
+                    className="flex min-h-9 w-full items-center justify-between rounded-full px-4 enabled:hover:text-ink"
                   >
-                    <Icon className="size-5 shrink-0" />
-                    <span className="flex-1">{label}</span>
-                    {badge ? (
-                      <span className="rounded-full bg-accent px-2 text-sm font-bold text-on-accent">
-                        <span aria-hidden>{badge}</span>
-                        <span className="sr-only">{`${badge} unread`}</span>
-                      </span>
-                    ) : null}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+                    {title}
+                    {!holdsCurrent && (
+                      <ChevronDown
+                        aria-hidden
+                        className={cn(
+                          'size-4 transition duration-300 ease-out-soft',
+                          open && 'rotate-180',
+                        )}
+                      />
+                    )}
+                  </button>
+                ) : (
+                  <span className="block px-4 pb-2">{title}</span>
+                )}
+              </h2>
+            )}
+            <ul id={list} hidden={!open} className={cn(open && 'flex flex-col gap-0.5')}>
+              {items.map(({ href, label, icon: Icon, badge, badgeLabel, urgent }) => {
+                const active = href === current;
+                return (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      aria-current={active ? 'page' : undefined}
+                      {...(onNavigate ? { onClick: onNavigate } : {})}
+                      className={cn(
+                        'flex min-h-11 items-center gap-3 rounded-full px-4 transition duration-300 ease-out-soft',
+                        active
+                          ? 'bg-brand font-semibold text-on-brand'
+                          : 'text-ink hover:translate-x-0.5 hover:bg-surface-2',
+                      )}
+                    >
+                      <Icon className="size-5 shrink-0" />
+                      <span className="flex-1">{label}</span>
+                      {badge ? (
+                        <span
+                          className={cn(
+                            'rounded-full px-2 text-sm font-bold',
+                            urgent ? 'bg-bad text-surface' : 'bg-accent text-on-accent',
+                          )}
+                        >
+                          <span aria-hidden>{badge}</span>
+                          <span className="sr-only">{`${badge} ${badgeLabel ?? 'unread'}`}</span>
+                        </span>
+                      ) : null}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -128,6 +199,7 @@ export function Sidebar({
   pathname,
   Link,
   brand,
+  feature,
   footer,
   className,
 }: {
@@ -135,6 +207,8 @@ export function Sidebar({
   pathname: string;
   Link: LinkComponent;
   brand: ReactNode;
+  /** Pinned above the footer, on every page. */
+  feature?: ReactNode;
   footer?: ReactNode;
   className?: string;
 }) {
@@ -162,6 +236,7 @@ export function Sidebar({
         <nav aria-label="Main">
           <NavList {...{ sections, pathname, Link }} onNavigate={() => setOpen(false)} />
         </nav>
+        {feature && <div className="mt-6">{feature}</div>}
         {footer && <div className="mt-6 border-t border-line pt-4">{footer}</div>}
       </Sheet>
       <aside
@@ -174,6 +249,7 @@ export function Sidebar({
         <nav aria-label="Main" className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
           <NavList {...{ sections, pathname, Link }} />
         </nav>
+        {feature && <div className="px-4 pb-4">{feature}</div>}
         {footer && <div className="border-t border-line p-5">{footer}</div>}
       </aside>
     </>

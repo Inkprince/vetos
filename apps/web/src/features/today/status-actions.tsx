@@ -22,9 +22,11 @@ const NEXT: Partial<Record<AppointmentStatus, { status: AppointmentStatus; label
 export function NextStatusButton({
   appointment,
   size = 'sm',
+  onMove,
 }: {
   appointment: Pick<AppointmentFieldsFragment, 'id' | 'status'>;
   size?: 'sm' | 'md';
+  onMove?: () => void;
 }) {
   const can = useCan();
   const toast = useToast();
@@ -47,7 +49,10 @@ export function NextStatusButton({
     <Button
       size={size}
       loading={mutation.isPending}
-      onClick={() => mutation.mutate({ id: appointment.id, status: next.status })}
+      onClick={() => {
+        onMove?.();
+        mutation.mutate({ id: appointment.id, status: next.status });
+      }}
     >
       {next.label}
     </Button>

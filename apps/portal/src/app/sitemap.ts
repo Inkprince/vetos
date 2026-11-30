@@ -9,5 +9,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const clinics = await serverRequest(PublicClinicsDocument, {})
     .then((d) => d.publicClinics)
     .catch(() => []);
-  return [{ url: base }, ...clinics.map((c) => ({ url: `${base}/c/${c.slug}` }))];
+  return [
+    { url: base },
+    { url: `${base}/for-clinics` },
+    ...clinics.map((c) => ({ url: `${base}/c/${c.slug}` })),
+  ];
 }
