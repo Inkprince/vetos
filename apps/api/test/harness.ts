@@ -95,8 +95,9 @@ export async function createHarness(env: Record<string, string> = {}): Promise<H
     NODE_ENV: 'test',
     DATABASE_URL: t.appUrl,
     PRIVILEGED_DATABASE_URL: t.privilegedUrl,
-    // A random database keeps rate-limit and cache keys of parallel suites apart.
-    REDIS_URL: `${process.env['TEST_REDIS_URL'] ?? 'redis://localhost:6379'}/${1 + Math.floor(Math.random() * 14)}`,
+    REDIS_URL: process.env['TEST_REDIS_URL'] ?? 'redis://localhost:6379',
+    // Rate limits and cached reports of other suites and earlier runs must not leak in.
+    REDIS_KEY_PREFIX: `test-${randomUUID()}:`,
     FIELD_ENCRYPTION_KEY: TEST_KEY,
     FILE_SIGNING_SECRET: 'test-file-signing-secret',
     OIDC_ISSUER: ISSUER,

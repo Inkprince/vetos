@@ -97,6 +97,7 @@ export class InfrastructureModule {
         provide: REDIS,
         useFactory: (logger: JsonLogger) => {
           const redis = new Redis(config.REDIS_URL, {
+            keyPrefix: config.REDIS_KEY_PREFIX,
             maxRetriesPerRequest: 1,
             enableOfflineQueue: false,
             lazyConnect: false,

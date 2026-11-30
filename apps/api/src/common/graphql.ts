@@ -77,7 +77,7 @@ export class PaginationInput {
   @Field(() => String, { nullable: true }) before?: string | null;
 }
 
-@InputType()
+@InputType('DateRangeInput')
 export class DateRangeInputType {
   @Field(() => String, { description: 'YYYY-MM-DD, in the clinic timezone' }) from: string;
   @Field(() => String, { description: 'YYYY-MM-DD, inclusive' }) to: string;

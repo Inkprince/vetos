@@ -1,0 +1,110 @@
+query ClinicDashboard($clinicId: ID!, $dateRange: DateRangeInput!) {
+  clinicDashboard(clinicId: $clinicId, dateRange: $dateRange) {
+    appointments
+    completed
+    revenueCents
+    noShowRate
+    averageConsultMinutes
+    daily {
+      date
+      appointments
+      revenueCents
+    }
+    byType {
+      name
+      count
+    }
+    staff {
+      userId
+      name
+      rosteredMinutes
+      bookedMinutes
+      utilisation
+    }
+  }
+}
+
+query GroupDashboard($orgId: ID!, $dateRange: DateRangeInput!) {
+  groupDashboard(orgId: $orgId, dateRange: $dateRange) {
+    revenueCents
+    appointments
+    clinics {
+      clinicId
+      name
+      appointments
+      revenueCents
+      outstandingCents
+      noShowRate
+      utilisation
+      patientsPerStaff
+      recordCompliance
+    }
+    daily {
+      date
+      appointments
+      revenueCents
+    }
+    busiestDays {
+      name
+      count
+    }
+    topServices {
+      name
+      count
+      valueCents
+    }
+  }
+}
+
+mutation RequestReport($input: ReportRequestInput!) {
+  requestReport(input: $input) {
+    id
+    status
+  }
+}
+
+query ReportExports {
+  reportExports {
+    id
+    kind
+    format
+    params
+    status
+    error
+    createdAt
+    downloadUrl
+  }
+}
+
+query JobMonitor {
+  queueStatistics {
+    queue
+    waiting
+    active
+    delayed
+    failed
+    completed
+  }
+  deadLetters {
+    id
+    jobName
+    error
+    attempts
+    createdAt
+    resolvedAt
+  }
+}
+
+mutation RetryDeadLetter($id: ID!) {
+  retryDeadLetter(id: $id) {
+    id
+    resolvedAt
+  }
+}
+
+mutation DismissDeadLetter($id: ID!) {
+  dismissDeadLetter(id: $id) {
+    id
+    resolvedAt
+  }
+}

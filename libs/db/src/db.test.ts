@@ -279,6 +279,48 @@ describe('Database', () => {
     expect(rejected.reason).toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 
+  it('retries deadlocks with a clean slate, and gives up eventually', async () => {
+    const deadlock = () => Object.assign(new Error('deadlock'), { code: '40P01' });
+    let attempts = 0;
+    let hooks = 0;
+    const run = (failures: number) =>
+      db.asTenant(A, () =>
+        db.transaction(async () => {
+          attempts += 1;
+          await db.afterCommit(async () => (hooks += 1));
+          if (attempts <= failures) throw deadlock();
+          return attempts;
+        }),
+      );
+    expect(await run(2)).toBe(3);
+    expect(hooks).toBe(1);
+    attempts = 0;
+    await expect(run(99)).rejects.toThrow('deadlock');
+    expect(attempts).toBe(4);
+    let outside = 0;
+    await db.afterCommit(async () => (outside += 1));
+    expect(outside).toBe(1);
+  });
+
+  it('turns a many-way race into conflicts, never into errors', async () => {
+    for (let round = 0; round < 5; round += 1) {
+      const results = await Promise.allSettled(
+        Array.from({ length: 8 }, () =>
+          db.asTenant(A, () =>
+            db.query(
+              `INSERT INTO appointments (tenant_id, patient_id, vet_id, start_time, end_time, type)
+               VALUES ($1, $2, '31000000-0000-4000-8000-000000000002', $3, $3::timestamptz + interval '30 minutes', 'consultation')`,
+              [A, PATIENT_A, `2031-02-0${round + 1}T00:00:00Z`],
+            ),
+          ),
+        ),
+      );
+      expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+      for (const r of results)
+        if (r.status === 'rejected') expect(r.reason).toMatchObject({ code: 'VALIDATION_ERROR' });
+    }
+  });
+
   it('uses an index for tenant-scoped lookups', async () => {
     const plan = await db.asTenant(A, async () => {
       return db.transaction(async () => {

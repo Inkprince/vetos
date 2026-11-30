@@ -1,0 +1,195 @@
+query Appointments(
+  $clinicId: ID!
+  $dateRange: DateRangeInput!
+  $status: AppointmentStatus
+  $vetId: ID
+  $pagination: PaginationInput
+) {
+  appointments(
+    clinicId: $clinicId
+    dateRange: $dateRange
+    status: $status
+    vetId: $vetId
+    pagination: $pagination
+  ) {
+    totalCount
+    edges {
+      node {
+        ...AppointmentFields
+      }
+    }
+    pageInfo {
+      ...PageFields
+    }
+  }
+}
+
+query Appointment($id: ID!) {
+  appointment(id: $id) {
+    ...AppointmentFields
+    medicalRecord {
+      id
+      notes
+      diagnosis
+      visitSummary
+      treatments {
+        id
+        name
+      }
+    }
+    invoice {
+      id
+      number
+      status
+      totalCents
+    }
+  }
+}
+
+query AvailableSlots($date: String!, $type: AppointmentType!, $vetId: ID) {
+  availableSlots(date: $date, type: $type, vetId: $vetId) {
+    vetId
+    vetName
+    startTime
+    endTime
+  }
+}
+
+query Vets {
+  vets {
+    ...PersonFields
+  }
+}
+
+mutation CreateAppointment($input: CreateAppointmentInput!) {
+  createAppointment(input: $input) {
+    ...AppointmentFields
+  }
+}
+
+mutation RescheduleAppointment($id: ID!, $newSlot: TimeSlotInput!) {
+  rescheduleAppointment(id: $id, newSlot: $newSlot) {
+    ...AppointmentFields
+  }
+}
+
+mutation CancelAppointment($id: ID!, $reason: String) {
+  cancelAppointment(id: $id, reason: $reason) {
+    ...AppointmentFields
+  }
+}
+
+mutation UpdateAppointmentStatus($id: ID!, $status: AppointmentStatus!) {
+  updateAppointmentStatus(id: $id, status: $status) {
+    ...AppointmentFields
+  }
+}
+
+query WalkIns {
+  walkIns {
+    id
+    reason
+    priority
+    arrivedAt
+    position
+    patient {
+      id
+      name
+      species
+      owner {
+        fullName
+      }
+    }
+  }
+}
+
+mutation AddWalkIn($input: WalkInInput!) {
+  addWalkIn(input: $input) {
+    id
+    position
+  }
+}
+
+mutation StartWalkIn($id: ID!, $vetId: ID!) {
+  startWalkIn(id: $id, vetId: $vetId) {
+    id
+  }
+}
+
+mutation RemoveWalkIn($id: ID!) {
+  removeWalkIn(id: $id)
+}
+
+query Staff($includeInactive: Boolean!) {
+  staff(includeInactive: $includeInactive) {
+    id
+    fullName
+    role
+    email
+    active
+    title
+    qualifications
+    shiftPreferences
+    lastLoginAt
+    assignedClinicIds
+  }
+}
+
+mutation CreateStaff($input: StaffInput!) {
+  createStaff(input: $input) {
+    id
+  }
+}
+
+mutation UpdateStaff($id: ID!, $input: StaffInput!) {
+  updateStaff(id: $id, input: $input) {
+    id
+  }
+}
+
+mutation SetStaffActive($id: ID!, $active: Boolean!) {
+  setStaffActive(id: $id, active: $active) {
+    id
+    active
+  }
+}
+
+query Roster($dateRange: DateRangeInput!) {
+  shifts(dateRange: $dateRange) {
+    id
+    userId
+    userName
+    role
+    startTime
+    endTime
+    notes
+  }
+  unavailability(dateRange: $dateRange) {
+    id
+    userId
+    userName
+    fromDate
+    toDate
+    reason
+  }
+}
+
+mutation CreateShift($input: ShiftInput!) {
+  createShift(input: $input) {
+    id
+  }
+}
+
+mutation DeleteShift($id: ID!) {
+  deleteShift(id: $id)
+}
+
+mutation AddUnavailability($input: UnavailabilityInput!) {
+  addUnavailability(input: $input) {
+    id
+  }
+}
+
+mutation RemoveUnavailability($id: ID!) {
+  removeUnavailability(id: $id)
+}

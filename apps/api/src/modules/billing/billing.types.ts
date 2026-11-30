@@ -102,7 +102,7 @@ export class InvoiceFilterInput {
     string | null;
 }
 
-@InputType()
+@InputType('PaymentInput')
 export class PaymentInputType {
   @Field(() => Int) amountCents: number;
   @Field(() => PaymentMethodEnum) method: string;
@@ -111,7 +111,7 @@ export class PaymentInputType {
   @Field(() => String) idempotencyKey: string;
 }
 
-@InputType()
+@InputType('PaymentPlanInput')
 export class PaymentPlanInputType {
   @Field(() => ID) invoiceId: string;
   @Field(() => Int) instalments: number;
@@ -119,7 +119,7 @@ export class PaymentPlanInputType {
   @Field(() => Int) intervalWeeks: number;
 }
 
-@InputType()
+@InputType('ServiceItemInput')
 export class ServiceItemInputType {
   @Field(() => String) code: string;
   @Field(() => String) name: string;

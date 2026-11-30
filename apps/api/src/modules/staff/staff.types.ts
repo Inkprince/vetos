@@ -21,7 +21,7 @@ export class StaffMember extends PersonSummary {
   @Field(() => [ID]) assignedClinicIds: string[];
 }
 
-@InputType()
+@InputType('StaffInput')
 export class StaffInputType {
   @Field(() => String) fullName: string;
   @Field(() => String) email: string;
@@ -43,7 +43,7 @@ export class Shift {
   @Field(() => String, { nullable: true }) notes: string | null;
 }
 
-@InputType()
+@InputType('ShiftInput')
 export class ShiftInputType {
   @Field(() => ID) userId: string;
   @Field(() => String) date: string;
@@ -62,7 +62,7 @@ export class Unavailability {
   @Field(() => String, { nullable: true }) reason: string | null;
 }
 
-@InputType()
+@InputType('UnavailabilityInput')
 export class UnavailabilityInputType {
   @Field(() => ID, { nullable: true, description: 'Defaults to yourself' }) userId?: string | null;
   @Field(() => String) from: string;

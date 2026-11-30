@@ -96,7 +96,7 @@ export class UpdateClinicInput {
   @Field(() => BrandingInput, { nullable: true }) branding?: BrandingInput;
 }
 
-@InputType()
+@InputType('GroupSettingsInput')
 export class GroupSettingsInputType {
   @Field(() => JsonScalar, { nullable: true }) values?: object;
   @Field(() => [String], { nullable: true }) locked?: string[];

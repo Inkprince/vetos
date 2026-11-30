@@ -1,0 +1,206 @@
+query Patients($search: String, $pagination: PaginationInput) {
+  patients(search: $search, pagination: $pagination) {
+    totalCount
+    edges {
+      node {
+        ...PatientCard
+        owner {
+          id
+          fullName
+          phone
+        }
+      }
+    }
+    pageInfo {
+      ...PageFields
+    }
+  }
+}
+
+query Patient($id: ID!) {
+  patient(id: $id) {
+    ...PatientCard
+    sex
+    desexed
+    microchip
+    colour
+    createdAt
+    owner {
+      id
+      fullName
+      email
+      phone
+      address
+    }
+    vaccinations {
+      ...VaccinationFields
+    }
+    labResults {
+      id
+      testName
+      resultValue
+      unit
+      referenceRange
+      flag
+      collectedOn
+    }
+    attachments {
+      ...AttachmentFields
+    }
+  }
+}
+
+query PatientTimeline($patientId: ID!) {
+  patientTimeline(patientId: $patientId) {
+    id
+    kind
+    title
+    detail
+    occurredOn
+  }
+}
+
+query MedicalHistory($patientId: ID!, $pagination: PaginationInput) {
+  medicalHistory(patientId: $patientId, pagination: $pagination) {
+    totalCount
+    edges {
+      node {
+        id
+        kind
+        notes
+        diagnosis
+        visitSummary
+        createdAt
+        vet {
+          ...PersonFields
+        }
+        treatments {
+          id
+          name
+          dosage
+          instructions
+          quantity
+          costCents
+        }
+      }
+    }
+    pageInfo {
+      ...PageFields
+    }
+  }
+}
+
+mutation CreatePatient($input: CreatePatientInput!) {
+  createPatient(input: $input) {
+    id
+    name
+  }
+}
+
+mutation UpdatePatient($id: ID!, $input: UpdatePatientInput!) {
+  updatePatient(id: $id, input: $input) {
+    id
+    name
+  }
+}
+
+mutation DeletePatient($id: ID!) {
+  deletePatient(id: $id)
+}
+
+query Owners($search: String, $pagination: PaginationInput) {
+  owners(search: $search, pagination: $pagination) {
+    totalCount
+    edges {
+      node {
+        id
+        fullName
+        email
+        phone
+      }
+    }
+  }
+}
+
+mutation CreateOwner($input: OwnerInput!) {
+  createOwner(input: $input) {
+    id
+    fullName
+  }
+}
+
+mutation CreateMedicalRecord($input: CreateMedicalRecordInput!) {
+  createMedicalRecord(input: $input) {
+    id
+  }
+}
+
+mutation AddLabResult($input: LabResultInput!) {
+  addLabResult(input: $input) {
+    id
+  }
+}
+
+mutation AddVaccination($input: VaccinationInput!) {
+  addVaccination(input: $input) {
+    id
+  }
+}
+
+mutation RequestUpload($input: UploadInput!) {
+  requestUpload(input: $input) {
+    uploadUrl
+    attachment {
+      id
+    }
+  }
+}
+
+mutation CompleteUpload($id: ID!) {
+  completeUpload(id: $id) {
+    ...AttachmentFields
+  }
+}
+
+mutation DeleteAttachment($id: ID!) {
+  deleteAttachment(id: $id)
+}
+
+query VaccinationsDue($withinDays: Int!) {
+  vaccinationsDue(withinDays: $withinDays) {
+    id
+    vaccine
+    dueOn
+    patient {
+      id
+      name
+      species
+      owner {
+        fullName
+        phone
+      }
+    }
+  }
+}
+
+query TreatmentTemplates {
+  treatmentTemplates {
+    id
+    tenantId
+    name
+    notes
+    diagnosis
+    treatments
+  }
+}
+
+mutation SaveTreatmentTemplate($id: ID, $input: TreatmentTemplateInput!) {
+  saveTreatmentTemplate(id: $id, input: $input) {
+    id
+    name
+  }
+}
+
+mutation DeleteTreatmentTemplate($id: ID!) {
+  deleteTreatmentTemplate(id: $id)
+}

@@ -1,0 +1,109 @@
+fragment PersonFields on PersonSummary {
+  id
+  fullName
+  role
+}
+
+fragment PatientCard on Patient {
+  id
+  name
+  species
+  breed
+  dob
+  weightKg
+  allergies
+  photoUrl
+}
+
+fragment AppointmentFields on Appointment {
+  id
+  seriesId
+  startTime
+  endTime
+  status
+  type
+  reason
+  cancelReason
+  source
+  patient {
+    ...PatientCard
+    owner {
+      id
+      fullName
+    }
+  }
+  vet {
+    ...PersonFields
+  }
+}
+
+fragment InvoiceFields on Invoice {
+  id
+  number
+  status
+  currency
+  subtotalCents
+  taxCents
+  totalCents
+  paidCents
+  balanceCents
+  issuedOn
+  dueDate
+  appointmentId
+  owner {
+    id
+    fullName
+  }
+}
+
+fragment InvoiceDetail on Invoice {
+  ...InvoiceFields
+  items {
+    id
+    description
+    quantity
+    unitPriceCents
+    totalCents
+  }
+  payments {
+    id
+    amountCents
+    method
+    kind
+    reference
+    receivedAt
+  }
+  instalments {
+    id
+    sequence
+    dueDate
+    amountCents
+  }
+}
+
+fragment PageFields on PageInfo {
+  hasNextPage
+  hasPreviousPage
+  startCursor
+  endCursor
+}
+
+fragment AttachmentFields on Attachment {
+  id
+  category
+  fileName
+  fileType
+  sizeBytes
+  status
+  createdAt
+  downloadUrl
+}
+
+fragment VaccinationFields on Vaccination {
+  id
+  vaccine
+  batchNumber
+  administeredOn
+  dueOn
+  superseded
+}

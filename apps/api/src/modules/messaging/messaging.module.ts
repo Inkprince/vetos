@@ -50,7 +50,7 @@ export class MessageThread {
 @ObjectType()
 export class MessageThreadConnection extends ConnectionOf(MessageThread, 'MessageThread') {}
 
-@InputType()
+@InputType('MessageInput')
 export class MessageInputType {
   @Field(() => ID, { nullable: true, description: 'Omit to start a new conversation' }) threadId?:
     string | null;

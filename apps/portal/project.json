@@ -3,10 +3,7 @@
   "name": "portal",
   "sourceRoot": "apps/portal/src",
   "projectType": "application",
-  "tags": [
-    "type:app",
-    "platform:browser"
-  ],
+  "tags": ["type:app", "platform:browser"],
   "targets": {
     "lint": {
       "executor": "nx:run-commands",
@@ -28,9 +25,7 @@
     },
     "build": {
       "executor": "nx:run-commands",
-      "outputs": [
-        "{projectRoot}/.next"
-      ],
+      "outputs": ["{projectRoot}/.next"],
       "options": {
         "command": "next build apps/portal"
       }

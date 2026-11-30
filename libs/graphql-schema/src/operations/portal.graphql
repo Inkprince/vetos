@@ -1,0 +1,167 @@
+query PortalHome {
+  myClinic {
+    id
+    name
+    timezone
+    phone
+    address
+    primaryColour
+  }
+  myProfile {
+    id
+    fullName
+    email
+    phone
+    address
+  }
+  myPets {
+    ...PatientCard
+    sex
+    desexed
+    microchip
+    colour
+    vaccinations {
+      ...VaccinationFields
+    }
+  }
+}
+
+query MyPet($id: ID!) {
+  myPet(id: $id) {
+    ...PatientCard
+    sex
+    desexed
+    microchip
+    colour
+    vaccinations {
+      ...VaccinationFields
+    }
+  }
+}
+
+mutation AddMyPet($input: PetProfileInput!) {
+  addMyPet(input: $input) {
+    id
+  }
+}
+
+mutation UpdateMyPet($id: ID!, $input: PetProfileInput!) {
+  updateMyPet(id: $id, input: $input) {
+    id
+  }
+}
+
+mutation RequestPetPhoto($input: PetPhotoInput!) {
+  requestPetPhoto(input: $input) {
+    uploadUrl
+    attachment {
+      id
+    }
+  }
+}
+
+mutation CompletePetPhoto($attachmentId: ID!) {
+  completePetPhoto(attachmentId: $attachmentId) {
+    id
+    status
+  }
+}
+
+mutation UpdateMyProfile($input: OwnerInput!) {
+  updateMyProfile(input: $input) {
+    id
+    fullName
+  }
+}
+
+query BookableVets {
+  bookableVets {
+    ...PersonFields
+  }
+}
+
+query BookableSlots($date: String!, $type: AppointmentType!, $vetId: ID) {
+  bookableSlots(date: $date, type: $type, vetId: $vetId) {
+    vetId
+    vetName
+    startTime
+    endTime
+  }
+}
+
+query MyAppointments {
+  myAppointments {
+    id
+    startTime
+    endTime
+    status
+    type
+    reason
+    patient {
+      id
+      name
+      species
+    }
+    vet {
+      ...PersonFields
+    }
+    medicalRecord {
+      id
+      visitSummary
+      treatments {
+        id
+        name
+        instructions
+      }
+    }
+  }
+}
+
+mutation BookAppointment($input: BookAppointmentInput!) {
+  bookAppointment(input: $input) {
+    id
+    startTime
+    status
+    vet {
+      fullName
+    }
+  }
+}
+
+mutation CancelMyAppointment($id: ID!) {
+  cancelMyAppointment(id: $id) {
+    id
+    status
+  }
+}
+
+query MyInvoices {
+  myInvoices {
+    id
+    number
+    status
+    currency
+    totalCents
+    balanceCents
+    issuedOn
+    dueDate
+  }
+}
+
+query MyInvoice($id: ID!) {
+  myInvoice(id: $id) {
+    ...InvoiceDetail
+  }
+}
+
+mutation PayMyInvoice($id: ID!) {
+  payMyInvoice(id: $id)
+}
+
+mutation MyInvoicePdf($id: ID!) {
+  myInvoicePdf(id: $id)
+}
+
+mutation ExportPetRecords($petId: ID!) {
+  exportPetRecords(petId: $petId)
+}

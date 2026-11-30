@@ -85,14 +85,28 @@ export class Database {
     return tenantId;
   }
 
-  /** Runs `fn` in one transaction. Nested calls join the outer transaction. */
+  /**
+   * Runs `fn` in one transaction. Nested calls join the outer transaction. A deadlock or serialization
+   * failure rolls everything back and is retried, so `fn` must keep side effects in `afterCommit`.
+   */
   async transaction<T>(fn: () => Promise<T>): Promise<T> {
     const session = this.require();
     if (session.client) return fn();
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        return await this.attempt(session, fn);
+      } catch (error) {
+        if (attempt >= MAX_ATTEMPTS || !isTransient(error)) throw mapPgError(error);
+        await new Promise((r) => setTimeout(r, attempt * 15 + Math.random() * 25));
+      }
+    }
+  }
+
+  private async attempt<T>(session: Session, fn: () => Promise<T>): Promise<T> {
     const client = await this.poolFor(session).connect();
     const afterCommit: (() => Promise<unknown>)[] = [];
     let broken = false;
-    let committed = false;
+    let result: T;
     try {
       await client.query('BEGIN');
       if (session.mode === 'tenant') {
@@ -100,19 +114,18 @@ export class Database {
           session.tenantId,
         ]);
       }
-      const result = await this.als.run({ ...session, client, afterCommit }, fn);
+      result = await this.als.run({ ...session, client, afterCommit }, fn);
       await client.query('COMMIT');
-      committed = true;
-      return result;
     } catch (error) {
       await client.query('ROLLBACK').catch(() => {
         broken = true;
       });
-      throw mapPgError(error);
+      throw error;
     } finally {
       client.release(broken);
-      if (committed) for (const hook of afterCommit) await hook();
     }
+    for (const hook of afterCommit) await hook();
+    return result;
   }
 
   /**
@@ -177,6 +190,12 @@ export class Database {
     return session;
   }
 }
+
+const MAX_ATTEMPTS = 4;
+
+/** Deadlock and serialization failure: the same work can simply be tried again. */
+const isTransient = (error: unknown): boolean =>
+  error instanceof Error && ['40P01', '40001'].includes((error as pg.DatabaseError).code ?? '');
 
 const CONSTRAINT_MESSAGES: Record<string, { field: string; message: string }> = {
   appointments_no_vet_overlap: {

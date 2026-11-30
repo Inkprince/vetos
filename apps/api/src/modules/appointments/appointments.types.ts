@@ -47,7 +47,7 @@ export class RecurrenceInput {
   @Field(() => Int) count: number;
 }
 
-@InputType()
+@InputType('CreateAppointmentInput')
 export class CreateAppointmentInputType {
   @Field(() => ID) patientId: string;
   @Field(() => ID) vetId: string;
@@ -58,21 +58,21 @@ export class CreateAppointmentInputType {
   @Field(() => RecurrenceInput, { nullable: true }) recurrence?: RecurrenceInput | null;
 }
 
-@InputType()
+@InputType('TimeSlotInput')
 export class TimeSlotInputType {
   @Field(() => String) startTime: string;
   @Field(() => String) endTime: string;
   @Field(() => ID, { nullable: true, description: 'Move to another vet' }) vetId?: string | null;
 }
 
-@InputType()
+@InputType('WalkInInput')
 export class WalkInInputType {
   @Field(() => ID) patientId: string;
   @Field(() => String) reason: string;
   @Field(() => String, { nullable: true }) priority?: string;
 }
 
-@InputType()
+@InputType('BookAppointmentInput')
 export class BookAppointmentInputType {
   @Field(() => ID) patientId: string;
   @Field(() => ID, { nullable: true, description: 'Omit for any available vet' }) vetId?:

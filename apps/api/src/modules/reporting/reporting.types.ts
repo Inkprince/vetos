@@ -76,7 +76,7 @@ export class ReportExport {
   fileKey: string | null;
 }
 
-@InputType()
+@InputType('ReportRequestInput')
 export class ReportRequestInputType {
   @Field(() => String, { description: 'revenue, appointments, outstanding or staff_utilisation' })
   kind: string;

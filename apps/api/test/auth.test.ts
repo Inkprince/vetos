@@ -9,7 +9,7 @@ afterAll(() => h?.close());
 
 const ME = '{ me { id name role permissions clinic { id name } clinics { id } } }';
 const PATIENTS = '{ patients { totalCount edges { node { id name } } } }';
-const APPTS = `query ($c: ID!, $r: DateRangeInputType!) { appointments(clinicId: $c, dateRange: $r) { totalCount } }`;
+const APPTS = `query ($c: ID!, $r: DateRangeInput!) { appointments(clinicId: $c, dateRange: $r) { totalCount } }`;
 const range = { from: '2020-01-01', to: '2020-12-31' };
 
 describe('authentication', () => {

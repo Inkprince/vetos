@@ -105,7 +105,7 @@ export class TreatmentTemplate {
   @Field(() => JsonScalar) treatments: unknown;
 }
 
-@InputType()
+@InputType('TreatmentInput')
 export class TreatmentInputType {
   @Field(() => String) name: string;
   @Field(() => String, { nullable: true }) dosage?: string | null;
@@ -115,7 +115,7 @@ export class TreatmentInputType {
   @Field(() => ID, { nullable: true }) serviceItemId?: string | null;
 }
 
-@InputType()
+@InputType('CreateMedicalRecordInput')
 export class CreateMedicalRecordInputType {
   @Field(() => ID, { nullable: true }) appointmentId?: string | null;
   @Field(() => ID) patientId: string;
@@ -127,7 +127,7 @@ export class CreateMedicalRecordInputType {
   @Field(() => [TreatmentInputType], { nullable: true }) treatments?: TreatmentInputType[];
 }
 
-@InputType()
+@InputType('LabResultInput')
 export class LabResultInputType {
   @Field(() => ID) patientId: string;
   @Field(() => ID, { nullable: true }) recordId?: string | null;
@@ -139,7 +139,7 @@ export class LabResultInputType {
   @Field(() => String) collectedOn: string;
 }
 
-@InputType()
+@InputType('VaccinationInput')
 export class VaccinationInputType {
   @Field(() => ID) patientId: string;
   @Field(() => String) vaccine: string;
@@ -148,7 +148,7 @@ export class VaccinationInputType {
   @Field(() => String, { nullable: true }) dueOn?: string | null;
 }
 
-@InputType()
+@InputType('TreatmentTemplateInput')
 export class TreatmentTemplateInputType {
   @Field(() => String) name: string;
   @Field(() => String, { nullable: true }) notes?: string | null;
@@ -156,7 +156,7 @@ export class TreatmentTemplateInputType {
   @Field(() => [TreatmentInputType]) treatments: TreatmentInputType[];
 }
 
-@InputType()
+@InputType('UploadInput')
 export class UploadInputType {
   @Field(() => ID) patientId: string;
   @Field(() => ID, { nullable: true }) recordId?: string | null;

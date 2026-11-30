@@ -1,0 +1,86 @@
+query Notifications($pagination: PaginationInput) {
+  unreadNotificationCount
+  notifications(pagination: $pagination) {
+    edges {
+      node {
+        id
+        type
+        title
+        body
+        link
+        createdAt
+        readAt
+      }
+    }
+    pageInfo {
+      ...PageFields
+    }
+  }
+}
+
+mutation MarkNotificationsRead($ids: [ID!]) {
+  markNotificationsRead(ids: $ids)
+}
+
+query NotificationPreferences {
+  notificationPreferences {
+    type
+    channels
+  }
+}
+
+mutation SetNotificationPreference($input: NotificationPreferenceInput!) {
+  setNotificationPreference(input: $input) {
+    type
+    channels
+  }
+}
+
+query MessageThreads($pagination: PaginationInput) {
+  messageThreads(pagination: $pagination) {
+    totalCount
+    edges {
+      node {
+        id
+        subject
+        lastMessageAt
+        unreadCount
+        owner {
+          id
+          fullName
+        }
+      }
+    }
+    pageInfo {
+      ...PageFields
+    }
+  }
+}
+
+query MessageThread($id: ID!) {
+  messageThread(id: $id) {
+    id
+    subject
+    owner {
+      id
+      fullName
+    }
+    messages {
+      id
+      body
+      fromOwner
+      senderName
+      createdAt
+    }
+  }
+}
+
+mutation SendMessage($input: MessageInput!) {
+  sendMessage(input: $input) {
+    id
+  }
+}
+
+mutation MarkThreadRead($id: ID!) {
+  markThreadRead(id: $id)
+}

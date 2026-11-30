@@ -22,7 +22,7 @@ const visit = async (
   const patientId = o.patientId ?? ids.biscuit;
   const a = await h.gql(
     people.grace,
-    'mutation ($i: CreateAppointmentInputType!) { createAppointment(input: $i) { id } }',
+    'mutation ($i: CreateAppointmentInput!) { createAppointment(input: $i) { id } }',
     {
       i: {
         patientId,
@@ -37,7 +37,7 @@ const visit = async (
   if (o.treatments) {
     await h.gql(
       people.james,
-      'mutation ($i: CreateMedicalRecordInputType!) { createMedicalRecord(input: $i) { id } }',
+      'mutation ($i: CreateMedicalRecordInput!) { createMedicalRecord(input: $i) { id } }',
       {
         i: {
           appointmentId: id,
@@ -65,7 +65,7 @@ let keys = 0;
 const pay = (id: string, i: object, who = people.grace) =>
   h.gql(
     who,
-    `mutation ($id: ID!, $i: PaymentInputType!) { recordPayment(invoiceId: $id, input: $i) { ${INVOICE} } }`,
+    `mutation ($id: ID!, $i: PaymentInput!) { recordPayment(invoiceId: $id, input: $i) { ${INVOICE} } }`,
     { id, i: { method: 'card', idempotencyKey: `k${keys++}`, ...i } },
   );
 const invoiced = async (cents = 10_000) =>
@@ -130,7 +130,7 @@ describe('invoices', () => {
     const start = '2033-06-01T00:00:00Z';
     const a = await h.gql(
       people.grace,
-      'mutation ($i: CreateAppointmentInputType!) { createAppointment(input: $i) { id } }',
+      'mutation ($i: CreateAppointmentInput!) { createAppointment(input: $i) { id } }',
       {
         i: {
           patientId: ids.biscuit,
@@ -380,7 +380,7 @@ describe('portal', () => {
 
   it('books an offered slot with any vet, then cancels it', async () => {
     h.clock.now = new Date('2032-04-01T00:00:00Z');
-    await h.gql(people.sarah, 'mutation ($i: ShiftInputType!) { createShift(input: $i) { id } }', {
+    await h.gql(people.sarah, 'mutation ($i: ShiftInput!) { createShift(input: $i) { id } }', {
       i: { userId: ids.amara, date: '2032-04-06', startTime: '09:00', endTime: '10:00' },
     });
     const slots = (
@@ -393,7 +393,7 @@ describe('portal', () => {
     const book = (startTime: string, patientId: string = ids.biscuit) =>
       h.gql(
         people.david,
-        'mutation ($i: BookAppointmentInputType!) { bookAppointment(input: $i) { id status vet { fullName } } }',
+        'mutation ($i: BookAppointmentInput!) { bookAppointment(input: $i) { id status vet { fullName } } }',
         { i: { patientId, type: 'consultation', startTime } },
       );
     const ok = await book(slots.bookableSlots[0].startTime);
@@ -413,7 +413,7 @@ describe('portal', () => {
     const soon = new Date(Date.now() + 60 * 60_000).toISOString();
     const late = await h.gql(
       people.grace,
-      'mutation ($i: CreateAppointmentInputType!) { createAppointment(input: $i) { id } }',
+      'mutation ($i: CreateAppointmentInput!) { createAppointment(input: $i) { id } }',
       {
         i: {
           patientId: ids.biscuit,
@@ -493,7 +493,7 @@ describe('messaging', () => {
   const send = (who: typeof people.david, i: object) =>
     h.gql(
       who,
-      'mutation ($i: MessageInputType!) { sendMessage(input: $i) { id subject messages { body fromOwner senderName } } }',
+      'mutation ($i: MessageInput!) { sendMessage(input: $i) { id subject messages { body fromOwner senderName } } }',
       { i },
     );
 
@@ -601,7 +601,7 @@ describe('staff and rosters', () => {
     const provision = vi.spyOn(h.app.get(IDENTITY) as any, 'provision');
     const created = await h.gql(
       people.sarah,
-      'mutation ($i: StaffInputType!) { createStaff(input: $i) { id qualifications assignedClinicIds } }',
+      'mutation ($i: StaffInput!) { createStaff(input: $i) { id qualifications assignedClinicIds } }',
       { i: input },
     );
     expect(created.data.createStaff).toMatchObject({
@@ -614,7 +614,7 @@ describe('staff and rosters', () => {
     const { id } = created.data.createStaff;
     const updated = await h.gql(
       people.sarah,
-      'mutation ($id: ID!, $i: StaffInputType!) { updateStaff(id: $id, input: $i) { role assignedClinicIds } }',
+      'mutation ($id: ID!, $i: StaffInput!) { updateStaff(id: $id, input: $i) { role assignedClinicIds } }',
       { id, i: { ...input, role: 'receptionist', assignedTenantIds: [] } },
     );
     expect(updated.data.updateStaff).toEqual({ role: 'receptionist', assignedClinicIds: [] });
@@ -636,7 +636,7 @@ describe('staff and rosters', () => {
   it('blocks self-promotion and locks out a deactivated user at once', async () => {
     const self = await h.gql(
       people.sarah,
-      'mutation ($id: ID!, $i: StaffInputType!) { updateStaff(id: $id, input: $i) { id } }',
+      'mutation ($id: ID!, $i: StaffInput!) { updateStaff(id: $id, input: $i) { id } }',
       { id: ids.sarah, i: { ...input, email: 'sarah@vetos.local', role: 'vet' } },
     );
     expect(self.fields).toEqual(['role']);
@@ -657,7 +657,7 @@ describe('staff and rosters', () => {
     const shift = (i: object) =>
       h.gql(
         people.sarah,
-        'mutation ($i: ShiftInputType!) { createShift(input: $i) { id startTime userName } }',
+        'mutation ($i: ShiftInput!) { createShift(input: $i) { id startTime userName } }',
         {
           i: { userId: ids.grace, date: '2033-01-04', startTime: '09:00', endTime: '17:00', ...i },
         },
@@ -745,7 +745,7 @@ describe('reporting', () => {
       for (const format of ['csv', 'pdf']) {
         const r = await h.gql(
           people.michelle,
-          'mutation ($i: ReportRequestInputType!) { requestReport(input: $i) { id status downloadUrl } }',
+          'mutation ($i: ReportRequestInput!) { requestReport(input: $i) { id status downloadUrl } }',
           { i: { kind, format, from, to } },
         );
         expect(r.data.requestReport).toMatchObject({ status: 'queued', downloadUrl: null });
@@ -766,11 +766,9 @@ describe('reporting', () => {
 
   it('limits what can be requested and reports failure', async () => {
     const ask = (who: typeof people.sarah, i: object) =>
-      h.gql(
-        who,
-        'mutation ($i: ReportRequestInputType!) { requestReport(input: $i) { id params } }',
-        { i: { kind: 'revenue', format: 'csv', from, to, ...i } },
-      );
+      h.gql(who, 'mutation ($i: ReportRequestInput!) { requestReport(input: $i) { id params } }', {
+        i: { kind: 'revenue', format: 'csv', from, to, ...i },
+      });
     expect((await ask(people.sarah, { tenantIds: [ids.freo] })).code).toBe('FORBIDDEN');
     expect((await ask(people.sarah, {})).data.requestReport.params.tenantIds).toEqual([ids.bondi]);
     expect((await ask(people.michelle, { tenantIds: [ids.org] })).code).toBe('FORBIDDEN');

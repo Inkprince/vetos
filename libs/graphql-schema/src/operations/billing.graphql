@@ -1,0 +1,90 @@
+query Invoices($filters: InvoiceFilterInput, $pagination: PaginationInput) {
+  invoices(filters: $filters, pagination: $pagination) {
+    totalCount
+    edges {
+      node {
+        ...InvoiceFields
+      }
+    }
+    pageInfo {
+      ...PageFields
+    }
+  }
+}
+
+query BillingSummary {
+  billingSummary {
+    outstandingCents
+    overdueCents
+    overdueCount
+    collectedTodayCents
+    needsReviewCount
+  }
+}
+
+query Invoice($id: ID!) {
+  invoice(id: $id) {
+    ...InvoiceDetail
+  }
+}
+
+mutation GenerateInvoice($appointmentId: ID!) {
+  generateInvoice(appointmentId: $appointmentId) {
+    ...InvoiceFields
+  }
+}
+
+mutation RecordPayment($invoiceId: ID!, $input: PaymentInput!) {
+  recordPayment(invoiceId: $invoiceId, input: $input) {
+    ...InvoiceDetail
+  }
+}
+
+mutation CreatePaymentPlan($input: PaymentPlanInput!) {
+  createPaymentPlan(input: $input) {
+    ...InvoiceDetail
+  }
+}
+
+mutation VoidInvoice($id: ID!) {
+  voidInvoice(id: $id) {
+    ...InvoiceDetail
+  }
+}
+
+mutation InvoicePdfUrl($id: ID!) {
+  invoicePdfUrl(id: $id)
+}
+
+query ServiceItems($includeInactive: Boolean!) {
+  serviceItems(includeInactive: $includeInactive) {
+    id
+    tenantId
+    code
+    name
+    category
+    unitPriceCents
+    taxRateBp
+    active
+  }
+}
+
+mutation SaveServiceItem($input: ServiceItemInput!) {
+  saveServiceItem(input: $input) {
+    id
+  }
+}
+
+query ReconciliationReports($limit: Int!) {
+  reconciliationReports(limit: $limit) {
+    id
+    businessDate
+    status
+    invoicedCents
+    collectedCents
+    outstandingCents
+    byMethod
+    unbilledAppointments
+    discrepancies
+  }
+}

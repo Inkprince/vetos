@@ -98,7 +98,7 @@ type BillingSummary {
   overdueCount: Int!
 }
 
-input BookAppointmentInputType {
+input BookAppointmentInput {
   patientId: ID!
   reason: String
   startTime: String!
@@ -162,7 +162,7 @@ type ClinicDashboard {
   staff: [StaffUtilisation!]!
 }
 
-input CreateAppointmentInputType {
+input CreateAppointmentInput {
   """ISO 8601 with offset"""
   endTime: String!
   patientId: ID!
@@ -184,13 +184,13 @@ input CreateClinicInput {
   timezone: String!
 }
 
-input CreateMedicalRecordInputType {
+input CreateMedicalRecordInput {
   appointmentId: ID
   diagnosis: String
   kind: String
   notes: String!
   patientId: ID!
-  treatments: [TreatmentInputType!]
+  treatments: [TreatmentInput!]
   visitSummary: String
   weightKg: Float
 }
@@ -200,7 +200,7 @@ input CreateOrganisationInput {
   subscriptionTier: String! = "standard"
 }
 
-input CreatePatientInputType {
+input CreatePatientInput {
   allergies: [String!]
   breed: String
   colour: String
@@ -220,7 +220,7 @@ type DailyPoint {
   revenueCents: Int!
 }
 
-input DateRangeInputType {
+input DateRangeInput {
   """YYYY-MM-DD, in the clinic timezone"""
   from: String!
 
@@ -254,7 +254,7 @@ type GroupDashboard {
   topServices: [NamedValue!]!
 }
 
-input GroupSettingsInputType {
+input GroupSettingsInput {
   locked: [String!]
   values: JSON
 }
@@ -330,7 +330,7 @@ type LabResult {
   unit: String
 }
 
-input LabResultInputType {
+input LabResultInput {
   collectedOn: String!
   flag: String
   patientId: ID!
@@ -386,7 +386,7 @@ type Message {
   senderName: String!
 }
 
-input MessageInputType {
+input MessageInput {
   body: String!
 
   """Required when staff start a conversation"""
@@ -419,26 +419,26 @@ type MessageThreadEdge {
 
 type Mutation {
   activateClinic(id: ID!): Clinic!
-  addLabResult(input: LabResultInputType!): LabResult!
-  addMyPet(input: PetProfileInputType!): Patient!
-  addTreatment(input: TreatmentInputType!, recordId: ID!): Treatment!
-  addUnavailability(input: UnavailabilityInputType!): Unavailability!
-  addVaccination(input: VaccinationInputType!): Vaccination!
-  addWalkIn(input: WalkInInputType!): WalkIn!
-  bookAppointment(input: BookAppointmentInputType!): Appointment!
+  addLabResult(input: LabResultInput!): LabResult!
+  addMyPet(input: PetProfileInput!): Patient!
+  addTreatment(input: TreatmentInput!, recordId: ID!): Treatment!
+  addUnavailability(input: UnavailabilityInput!): Unavailability!
+  addVaccination(input: VaccinationInput!): Vaccination!
+  addWalkIn(input: WalkInInput!): WalkIn!
+  bookAppointment(input: BookAppointmentInput!): Appointment!
   cancelAppointment(id: ID!, reason: String): Appointment!
   cancelMyAppointment(id: ID!): Appointment!
   completePetPhoto(attachmentId: ID!): Attachment!
   completeUpload(id: ID!): Attachment!
-  createAppointment(input: CreateAppointmentInputType!): Appointment!
+  createAppointment(input: CreateAppointmentInput!): Appointment!
   createClinic(input: CreateClinicInput!, orgId: ID): Clinic!
-  createMedicalRecord(input: CreateMedicalRecordInputType!): MedicalRecord!
+  createMedicalRecord(input: CreateMedicalRecordInput!): MedicalRecord!
   createOrganisation(input: CreateOrganisationInput!): OrganisationSummary!
-  createOwner(input: OwnerInputType!): Owner!
-  createPatient(input: CreatePatientInputType!): Patient!
-  createPaymentPlan(input: PaymentPlanInputType!): Invoice!
-  createShift(input: ShiftInputType!): Shift!
-  createStaff(input: StaffInputType!): StaffMember!
+  createOwner(input: OwnerInput!): Owner!
+  createPatient(input: CreatePatientInput!): Patient!
+  createPaymentPlan(input: PaymentPlanInput!): Invoice!
+  createShift(input: ShiftInput!): Shift!
+  createStaff(input: StaffInput!): StaffMember!
   deleteAttachment(id: ID!): Boolean!
   deletePatient(id: ID!): Boolean!
   deleteShift(id: ID!): Boolean!
@@ -461,19 +461,19 @@ type Mutation {
 
   """Where to send the browser to pay"""
   payMyInvoice(id: ID!): String!
-  recordPayment(input: PaymentInputType!, invoiceId: ID!): Invoice!
+  recordPayment(input: PaymentInput!, invoiceId: ID!): Invoice!
   removeUnavailability(id: ID!): Boolean!
   removeWalkIn(id: ID!): Boolean!
   requestPetPhoto(input: PetPhotoInput!): UploadTicket!
-  requestReport(input: ReportRequestInputType!): ReportExport!
-  requestUpload(input: UploadInputType!): UploadTicket!
-  rescheduleAppointment(id: ID!, newSlot: TimeSlotInputType!): Appointment!
+  requestReport(input: ReportRequestInput!): ReportExport!
+  requestUpload(input: UploadInput!): UploadTicket!
+  rescheduleAppointment(id: ID!, newSlot: TimeSlotInput!): Appointment!
   retryDeadLetter(id: ID!): DeadLetter!
   revokeOtherSessions: Int!
-  saveServiceItem(input: ServiceItemInputType!): ServiceItem!
-  saveTreatmentTemplate(id: ID, input: TreatmentTemplateInputType!): TreatmentTemplate!
-  sendMessage(input: MessageInputType!): MessageThread!
-  setNotificationPreference(input: NotificationPreferenceInputType!): [NotificationPreference!]!
+  saveServiceItem(input: ServiceItemInput!): ServiceItem!
+  saveTreatmentTemplate(id: ID, input: TreatmentTemplateInput!): TreatmentTemplate!
+  sendMessage(input: MessageInput!): MessageThread!
+  setNotificationPreference(input: NotificationPreferenceInput!): [NotificationPreference!]!
   setStaffActive(active: Boolean!, id: ID!): StaffMember!
   startWalkIn(id: ID!, vetId: ID!): Appointment!
   suspendClinic(id: ID!): Clinic!
@@ -484,12 +484,12 @@ type Mutation {
     reset: [String!]
     values: JSON!
   ): [ResolvedSetting!]!
-  updateGroupSettings(input: GroupSettingsInputType!, orgId: ID): Organisation!
-  updateMyPet(id: ID!, input: PetProfileInputType!): Patient!
-  updateMyProfile(input: OwnerInputType!): Owner!
-  updateOwner(id: ID!, input: OwnerInputType!): Owner!
-  updatePatient(id: ID!, input: UpdatePatientInputType!): Patient!
-  updateStaff(id: ID!, input: StaffInputType!): StaffMember!
+  updateGroupSettings(input: GroupSettingsInput!, orgId: ID): Organisation!
+  updateMyPet(id: ID!, input: PetProfileInput!): Patient!
+  updateMyProfile(input: OwnerInput!): Owner!
+  updateOwner(id: ID!, input: OwnerInput!): Owner!
+  updatePatient(id: ID!, input: UpdatePatientInput!): Patient!
+  updateStaff(id: ID!, input: StaffInput!): StaffMember!
   voidInvoice(id: ID!): Invoice!
 }
 
@@ -531,7 +531,7 @@ type NotificationPreference {
   type: String!
 }
 
-input NotificationPreferenceInputType {
+input NotificationPreferenceInput {
   channels: [NotificationChannel!]!
   type: String!
 }
@@ -570,7 +570,7 @@ type OwnerEdge {
   node: Owner!
 }
 
-input OwnerInputType {
+input OwnerInput {
   address: String
   email: String!
   fullName: String!
@@ -634,7 +634,7 @@ type Payment {
   reference: String
 }
 
-input PaymentInputType {
+input PaymentInput {
   amountCents: Int!
   idempotencyKey: String!
   kind: PaymentKind
@@ -656,7 +656,7 @@ enum PaymentMethod {
   online
 }
 
-input PaymentPlanInputType {
+input PaymentPlanInput {
   firstDueDate: String!
   instalments: Int!
   intervalWeeks: Int!
@@ -684,7 +684,7 @@ input PetPhotoInput {
   sizeBytes: Float!
 }
 
-input PetProfileInputType {
+input PetProfileInput {
   breed: String
   colour: String
   desexed: Boolean
@@ -718,17 +718,17 @@ type PublicClinic {
 
 type Query {
   appointment(id: ID!): Appointment!
-  appointments(clinicId: ID!, dateRange: DateRangeInputType!, pagination: PaginationInput, status: AppointmentStatus, vetId: ID): AppointmentConnection!
+  appointments(clinicId: ID!, dateRange: DateRangeInput!, pagination: PaginationInput, status: AppointmentStatus, vetId: ID): AppointmentConnection!
   auditLogs(entityId: ID, entityType: String, pagination: PaginationInput, search: String): AuditLogConnection!
   availableSlots(date: String!, type: AppointmentType!, vetId: ID): [AvailableSlot!]!
   billingSummary: BillingSummary!
   bookableSlots(date: String!, type: AppointmentType!, vetId: ID): [AvailableSlot!]!
   bookableVets: [PersonSummary!]!
   clinic: Clinic!
-  clinicDashboard(clinicId: ID!, dateRange: DateRangeInputType!): ClinicDashboard!
+  clinicDashboard(clinicId: ID!, dateRange: DateRangeInput!): ClinicDashboard!
   clinicSettings: [ResolvedSetting!]!
   deadLetters: [DeadLetter!]!
-  groupDashboard(dateRange: DateRangeInputType!, orgId: ID!): GroupDashboard!
+  groupDashboard(dateRange: DateRangeInput!, orgId: ID!): GroupDashboard!
   invoice(id: ID!): Invoice!
   invoices(filters: InvoiceFilterInput, pagination: PaginationInput): InvoiceConnection!
   me: Me!
@@ -759,10 +759,10 @@ type Query {
   reconciliationReports(limit: Int! = 30): [ReconciliationReport!]!
   reportExports: [ReportExport!]!
   serviceItems(includeInactive: Boolean! = false): [ServiceItem!]!
-  shifts(dateRange: DateRangeInputType!): [Shift!]!
+  shifts(dateRange: DateRangeInput!): [Shift!]!
   staff(includeInactive: Boolean! = false): [StaffMember!]!
   treatmentTemplates: [TreatmentTemplate!]!
-  unavailability(dateRange: DateRangeInputType!): [Unavailability!]!
+  unavailability(dateRange: DateRangeInput!): [Unavailability!]!
   unreadNotificationCount: Int!
   vaccinationsDue(withinDays: Int! = 30): [VaccinationDue!]!
   vets: [PersonSummary!]!
@@ -809,7 +809,7 @@ type ReportExport {
   status: String!
 }
 
-input ReportRequestInputType {
+input ReportRequestInput {
   """csv or pdf"""
   format: String!
   from: String!
@@ -844,7 +844,7 @@ type ServiceItem {
   unitPriceCents: Int!
 }
 
-input ServiceItemInputType {
+input ServiceItemInput {
   active: Boolean
   category: String!
   code: String!
@@ -863,7 +863,7 @@ type Shift {
   userName: String!
 }
 
-input ShiftInputType {
+input ShiftInput {
   date: String!
   endTime: String!
   notes: String
@@ -881,7 +881,7 @@ enum Species {
   reptile
 }
 
-input StaffInputType {
+input StaffInput {
   assignedTenantIds: [ID!]
   email: String!
   fullName: String!
@@ -914,7 +914,7 @@ type StaffUtilisation {
   utilisation: Float!
 }
 
-input TimeSlotInputType {
+input TimeSlotInput {
   endTime: String!
   startTime: String!
 
@@ -942,7 +942,7 @@ type Treatment {
   quantity: Float!
 }
 
-input TreatmentInputType {
+input TreatmentInput {
   costCents: Int!
   dosage: String
   instructions: String
@@ -962,11 +962,11 @@ type TreatmentTemplate {
   treatments: JSON!
 }
 
-input TreatmentTemplateInputType {
+input TreatmentTemplateInput {
   diagnosis: String
   name: String!
   notes: String
-  treatments: [TreatmentInputType!]!
+  treatments: [TreatmentInput!]!
 }
 
 type Unavailability {
@@ -978,7 +978,7 @@ type Unavailability {
   userName: String!
 }
 
-input UnavailabilityInputType {
+input UnavailabilityInput {
   from: String!
   reason: String
   to: String!
@@ -995,7 +995,7 @@ input UpdateClinicInput {
   timezone: String
 }
 
-input UpdatePatientInputType {
+input UpdatePatientInput {
   allergies: [String!]
   breed: String
   colour: String
@@ -1008,7 +1008,7 @@ input UpdatePatientInputType {
   weightKg: Float
 }
 
-input UploadInputType {
+input UploadInput {
   category: String!
   fileName: String!
   fileType: String!
@@ -1050,7 +1050,7 @@ type VaccinationDue {
   vaccine: String!
 }
 
-input VaccinationInputType {
+input VaccinationInput {
   administeredOn: String!
   batchNumber: String
   dueOn: String
@@ -1070,7 +1070,7 @@ type WalkIn {
   status: String!
 }
 
-input WalkInInputType {
+input WalkInInput {
   patientId: ID!
   priority: String
   reason: String!

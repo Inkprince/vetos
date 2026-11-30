@@ -46,7 +46,7 @@ export class PatientConnection extends ConnectionOf(Patient, 'Patient') {}
 @ObjectType()
 export class OwnerConnection extends ConnectionOf(Owner, 'Owner') {}
 
-@InputType()
+@InputType('PetProfileInput')
 export class PetProfileInputType {
   @Field(() => String) name: string;
   @Field(() => SpeciesEnum) species: string;
@@ -59,13 +59,13 @@ export class PetProfileInputType {
   @Field(() => String, { nullable: true }) colour?: string | null;
 }
 
-@InputType()
+@InputType('CreatePatientInput')
 export class CreatePatientInputType extends PetProfileInputType {
   @Field(() => ID) ownerId: string;
   @Field(() => [String], { nullable: true }) allergies?: string[];
 }
 
-@InputType()
+@InputType('UpdatePatientInput')
 export class UpdatePatientInputType {
   @Field(() => String, { nullable: true }) name?: string;
   @Field(() => SpeciesEnum, { nullable: true }) species?: string;
@@ -79,7 +79,7 @@ export class UpdatePatientInputType {
   @Field(() => [String], { nullable: true }) allergies?: string[];
 }
 
-@InputType()
+@InputType('OwnerInput')
 export class OwnerInputType {
   @Field(() => String) fullName: string;
   @Field(() => String) email: string;

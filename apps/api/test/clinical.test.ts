@@ -11,7 +11,7 @@ beforeEach(() => {
   h.clock.now = null;
 });
 
-const CREATE = `mutation ($i: CreateAppointmentInputType!) { createAppointment(input: $i) { id status seriesId startTime } }`;
+const CREATE = `mutation ($i: CreateAppointmentInput!) { createAppointment(input: $i) { id status seriesId startTime } }`;
 const at = (iso: string, minutes = 30) => ({
   startTime: iso,
   endTime: new Date(Date.parse(iso) + minutes * 60_000).toISOString(),
@@ -41,13 +41,13 @@ describe('patients', () => {
   it('registers an owner and a patient, encrypting contact details', async () => {
     const o = await h.gql(
       people.grace,
-      'mutation ($i: OwnerInputType!) { createOwner(input: $i) { id phone patients { id } } }',
+      'mutation ($i: OwnerInput!) { createOwner(input: $i) { id phone patients { id } } }',
       { i: owner },
     );
     expect(o.data.createOwner).toMatchObject({ phone: '+61400111222', patients: [] });
     const p = await h.gql(
       people.grace,
-      'mutation ($i: CreatePatientInputType!) { createPatient(input: $i) { id name species owner { fullName } } }',
+      'mutation ($i: CreatePatientInput!) { createPatient(input: $i) { id name species owner { fullName } } }',
       {
         i: {
           ownerId: o.data.createOwner.id,
@@ -68,7 +68,7 @@ describe('patients', () => {
 
     const dup = await h.gql(
       people.grace,
-      'mutation ($i: OwnerInputType!) { createOwner(input: $i) { id } }',
+      'mutation ($i: OwnerInput!) { createOwner(input: $i) { id } }',
       { i: { ...owner, email: 'KIM@x.io' } },
     );
     expect(dup.fields).toEqual(['email']);
@@ -76,7 +76,7 @@ describe('patients', () => {
     expect(found.data.owners.totalCount).toBe(1);
     const changed = await h.gql(
       people.grace,
-      'mutation ($id: ID!, $i: OwnerInputType!) { updateOwner(id: $id, input: $i) { fullName address } }',
+      'mutation ($id: ID!, $i: OwnerInput!) { updateOwner(id: $id, input: $i) { fullName address } }',
       { id: o.data.createOwner.id, i: { ...owner, fullName: 'Kim V', address: '' } },
     );
     expect(changed.data.updateOwner).toEqual({ fullName: 'Kim V', address: null });
@@ -89,7 +89,7 @@ describe('patients', () => {
   it('validates input with the same messages as the form', async () => {
     const r = await h.gql(
       people.grace,
-      'mutation ($i: CreatePatientInputType!) { createPatient(input: $i) { id } }',
+      'mutation ($i: CreatePatientInput!) { createPatient(input: $i) { id } }',
       {
         i: { ownerId: ids.davidOwner, name: '', species: 'dog', microchip: '12' },
       },
@@ -104,7 +104,7 @@ describe('patients', () => {
     const make = (i: object) =>
       h.gql(
         people.grace,
-        'mutation ($i: CreatePatientInputType!) { createPatient(input: $i) { id } }',
+        'mutation ($i: CreatePatientInput!) { createPatient(input: $i) { id } }',
         { i: { ownerId: ids.davidOwner, name: 'X', species: 'dog', ...i } },
       );
     expect((await make({ microchip: '956000012340001' })).fields).toEqual(['microchip']);
@@ -171,7 +171,7 @@ describe('patients', () => {
 
     const o = await h.gql(
       people.grace,
-      'mutation ($i: CreatePatientInputType!) { createPatient(input: $i) { id } }',
+      'mutation ($i: CreatePatientInput!) { createPatient(input: $i) { id } }',
       { i: { ownerId: ids.davidOwner, name: 'Temp', species: 'dog' } },
     );
     const { id } = o.data.createPatient;
@@ -247,7 +247,7 @@ describe('appointments', () => {
     const move = (id: string, s: object) =>
       h.gql(
         people.grace,
-        'mutation ($id: ID!, $s: TimeSlotInputType!) { rescheduleAppointment(id: $id, newSlot: $s) { vet { id } startTime } }',
+        'mutation ($id: ID!, $s: TimeSlotInput!) { rescheduleAppointment(id: $id, newSlot: $s) { vet { id } startTime } }',
         { id, s },
       );
     expect((await move(a, taken)).fields).toEqual(['startTime']);
@@ -320,7 +320,7 @@ describe('appointments', () => {
     h.clock.now = new Date('2032-04-01T00:00:00Z');
     expect(await slots('2032-04-05')).toEqual([]);
     const shift = (userId: string) =>
-      h.gql(people.sarah, 'mutation ($i: ShiftInputType!) { createShift(input: $i) { id } }', {
+      h.gql(people.sarah, 'mutation ($i: ShiftInput!) { createShift(input: $i) { id } }', {
         i: { userId, date: '2032-04-05', startTime: '08:00', endTime: '10:00' },
       });
     expect((await shift(ids.james)).code).toBeUndefined();
@@ -349,11 +349,9 @@ describe('appointments', () => {
 
   it('runs the walk-in queue by urgency', async () => {
     const add = (priority: string) =>
-      h.gql(
-        people.grace,
-        'mutation ($i: WalkInInputType!) { addWalkIn(input: $i) { id position } }',
-        { i: { patientId: ids.miso, reason: 'Fit', priority } },
-      );
+      h.gql(people.grace, 'mutation ($i: WalkInInput!) { addWalkIn(input: $i) { id position } }', {
+        i: { patientId: ids.miso, reason: 'Fit', priority },
+      });
     const emergency = (await add('emergency')).data.addWalkIn;
     expect(emergency.position).toBe(1);
     const queue = (await h.gql(people.grace, '{ walkIns { id priority patient { name } } }')).data
@@ -427,7 +425,7 @@ describe('medical records', () => {
   const create = (i: object, who = people.james) =>
     h.gql(
       who,
-      'mutation ($i: CreateMedicalRecordInputType!) { createMedicalRecord(input: $i) { id notes vet { fullName } treatments { name costCents } attachments { id } } }',
+      'mutation ($i: CreateMedicalRecordInput!) { createMedicalRecord(input: $i) { id notes vet { fullName } treatments { name costCents } attachments { id } } }',
       { i },
     );
 
@@ -541,7 +539,7 @@ describe('medical records', () => {
     const save = (id: string | null, name: string) =>
       h.gql(
         people.james,
-        'mutation ($id: ID, $i: TreatmentTemplateInputType!) { saveTreatmentTemplate(id: $id, input: $i) { id name tenantId } }',
+        'mutation ($id: ID, $i: TreatmentTemplateInput!) { saveTreatmentTemplate(id: $id, input: $i) { id name tenantId } }',
         { id, i: { name, treatments: [{ name: 'A', costCents: 1 }] } },
       );
     const mine = (await save(null, 'Mine')).data.saveTreatmentTemplate;
@@ -565,7 +563,7 @@ describe('attachments', () => {
   const request = (i: object = {}) =>
     h.gql(
       people.noah,
-      'mutation ($i: UploadInputType!) { requestUpload(input: $i) { uploadUrl attachment { id status downloadUrl } } }',
+      'mutation ($i: UploadInput!) { requestUpload(input: $i) { uploadUrl attachment { id status downloadUrl } } }',
       {
         i: {
           patientId: ids.biscuit,

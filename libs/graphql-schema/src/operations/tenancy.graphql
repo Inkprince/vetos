@@ -1,0 +1,185 @@
+query Me {
+  me {
+    id
+    name
+    role
+    permissions
+    orgId
+    clinic {
+      id
+      name
+      slug
+      timezone
+      branding {
+        primaryColour
+        logoUrl
+        tagline
+      }
+    }
+    clinics {
+      id
+      name
+    }
+  }
+}
+
+query PublicClinic($slug: String!) {
+  publicClinic(slug: $slug) {
+    id
+    name
+    slug
+    timezone
+    phone
+    address
+    openingHours
+    branding {
+      primaryColour
+      logoUrl
+      tagline
+    }
+  }
+}
+
+query PublicClinics {
+  publicClinics {
+    id
+    name
+    slug
+    address
+    branding {
+      primaryColour
+      tagline
+    }
+  }
+}
+
+query ClinicSettings {
+  clinic {
+    id
+    name
+    timezone
+    phone
+    address
+    branding {
+      primaryColour
+      logoUrl
+      tagline
+    }
+  }
+  clinicSettings {
+    key
+    value
+    source
+    locked
+  }
+}
+
+mutation UpdateClinic($input: UpdateClinicInput!) {
+  updateClinic(input: $input) {
+    id
+    name
+  }
+}
+
+mutation UpdateClinicSettings($values: JSON!, $reset: [String!]) {
+  updateClinicSettings(values: $values, reset: $reset) {
+    key
+    value
+    source
+    locked
+  }
+}
+
+query GroupOverview($orgId: ID) {
+  organisation(orgId: $orgId) {
+    id
+    name
+    subscriptionTier
+    settings
+  }
+  organisationClinics(orgId: $orgId) {
+    id
+    name
+    slug
+    status
+    timezone
+    address
+  }
+}
+
+mutation UpdateGroupSettings($input: GroupSettingsInput!, $orgId: ID) {
+  updateGroupSettings(input: $input, orgId: $orgId) {
+    id
+    settings
+  }
+}
+
+mutation CreateClinic($input: CreateClinicInput!, $orgId: ID) {
+  createClinic(input: $input, orgId: $orgId) {
+    id
+    name
+  }
+}
+
+mutation SuspendClinic($id: ID!) {
+  suspendClinic(id: $id) {
+    id
+    status
+  }
+}
+
+mutation ActivateClinic($id: ID!) {
+  activateClinic(id: $id) {
+    id
+    status
+  }
+}
+
+query Organisations {
+  organisations {
+    id
+    name
+    subscriptionTier
+    clinicCount
+  }
+}
+
+mutation CreateOrganisation($input: CreateOrganisationInput!) {
+  createOrganisation(input: $input) {
+    id
+    name
+  }
+}
+
+query MySessions {
+  mySessions {
+    id
+    device
+    lastSeenAt
+    current
+  }
+}
+
+mutation RevokeOtherSessions {
+  revokeOtherSessions
+}
+
+query AuditLogs($entityType: String, $search: String, $pagination: PaginationInput) {
+  auditLogs(entityType: $entityType, search: $search, pagination: $pagination) {
+    totalCount
+    edges {
+      node {
+        id
+        actorName
+        action
+        entityType
+        entityId
+        diff
+        createdAt
+      }
+    }
+    pageInfo {
+      ...PageFields
+    }
+  }
+}

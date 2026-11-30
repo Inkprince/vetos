@@ -49,7 +49,7 @@ export class NotificationPreference {
   @Field(() => [NotificationChannelEnum]) channels: string[];
 }
 
-@InputType()
+@InputType('NotificationPreferenceInput')
 export class NotificationPreferenceInputType {
   @Field(() => String) type: string;
   @Field(() => [NotificationChannelEnum]) channels: string[];
