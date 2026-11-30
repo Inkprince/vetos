@@ -44,9 +44,9 @@ function Overlay({ open, onClose, title, description, children, footer, classNam
     >
       {open && (
         <div className="flex h-full max-h-[inherit] flex-col">
-          <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+          <header className="flex items-start justify-between gap-4 px-6 pt-6 pb-3">
             <div>
-              <h2 id={`${id}-title`} className="text-xl font-semibold">
+              <h2 id={`${id}-title`} className="heading text-xl">
                 {title}
               </h2>
               {description && (
@@ -63,9 +63,9 @@ function Overlay({ open, onClose, title, description, children, footer, classNam
               icon={<X aria-hidden className="size-5" />}
             />
           </header>
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">{children}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-2 pb-6">{children}</div>
           {footer && (
-            <footer className="flex flex-wrap justify-end gap-3 border-t border-line px-5 py-4">
+            <footer className="flex flex-wrap justify-end gap-3 border-t border-line px-6 py-4">
               {footer}
             </footer>
           )}

@@ -104,7 +104,7 @@ export function RosterScreen() {
           icon={<ChevronRight aria-hidden className="size-4" />}
           onClick={() => url.set({ week: addDays(week, 7) })}
         />
-        <h2 className="ml-2 text-lg font-semibold">
+        <h2 className="ml-2 heading text-lg">
           {formatDate(range.from).replace(/ \d{4}$/, '')} to {formatDate(range.to)}
         </h2>
       </div>

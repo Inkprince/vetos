@@ -64,7 +64,7 @@ function PetDetails({ pet }: { pet: Pet }) {
             <PhotoUpload pet={pet} />
           </Card>
           <Card>
-            <h2 className="mb-2 text-lg font-semibold">Records</h2>
+            <h2 className="mb-2 heading text-lg">Records</h2>
             <p className="mb-3 text-ink-2">
               A PDF of visit summaries and vaccinations, for travel or another clinic.
             </p>
@@ -79,7 +79,7 @@ function PetDetails({ pet }: { pet: Pet }) {
           </Card>
         </div>
         <section>
-          <h2 className="mb-3 text-xl font-semibold">Vaccinations</h2>
+          <h2 className="mb-3 heading text-xl">Vaccinations</h2>
           <DataTable
             caption="Vaccinations"
             rows={pet.vaccinations}

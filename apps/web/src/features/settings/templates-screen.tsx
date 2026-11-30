@@ -64,7 +64,7 @@ export function TemplatesScreen() {
               {treatmentTemplates.map((t) => (
                 <Card as="li" key={t.id}>
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <h2 className="text-lg font-semibold">
+                    <h2 className="heading text-lg">
                       {t.name} {!t.tenantId && <Badge>Shared by your group</Badge>}
                     </h2>
                     {t.tenantId && can('records:write') && (

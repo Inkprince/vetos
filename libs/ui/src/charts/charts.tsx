@@ -45,7 +45,7 @@ function ChartFrame({
       className={cn('rounded-card border border-line bg-surface p-5 shadow-card', className)}
       aria-labelledby={id}
     >
-      <figcaption id={id} className="mb-4 text-lg font-semibold">
+      <figcaption id={id} className="heading mb-4 text-lg">
         {title}
       </figcaption>
       <div role="img" aria-label={summary}>
@@ -279,6 +279,20 @@ export function BarChart({ title, points, headers, format = plain, className }: 
   );
 }
 
+/** Headline figures in a row. Two across on phones that fit them, one on the narrowest. */
+export function StatGrid({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <div
+      className={cn(
+        'grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4',
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
 export function StatTile({
   label,
   value,
@@ -293,13 +307,15 @@ export function StatTile({
   className?: string;
 }) {
   return (
-    <div className={cn('rounded-card border border-line bg-surface p-5 shadow-card', className)}>
-      <p className="text-ink-2">{label}</p>
-      <p className="mt-1 text-3xl font-bold tabular-nums">{value}</p>
+    <div
+      className={cn('rounded-card border border-line bg-surface p-4 shadow-card sm:p-5', className)}
+    >
+      <p className="text-sm font-medium text-ink-2">{label}</p>
+      <p className="money mt-2 text-xl leading-none sm:text-3xl">{value}</p>
       {detail && (
         <p
           className={cn(
-            'mt-1 text-sm',
+            'mt-2 text-sm',
             tone === 'bad' ? 'text-bad' : tone === 'good' ? 'text-good' : 'text-ink-2',
           )}
         >

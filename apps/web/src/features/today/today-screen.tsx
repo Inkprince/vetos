@@ -20,6 +20,7 @@ import {
   PageHeader,
   Select,
   SpeciesIcon,
+  StatGrid,
   StatTile,
   buttonClass,
   useToast,
@@ -73,7 +74,7 @@ export function TodayScreen({ today }: { today: string }) {
         }
       />
 
-      <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <StatGrid className="mb-8">
         <StatTile label="Appointments today" value={String(active.length)} />
         <StatTile label="Waiting now" value={String(waiting)} />
         {can('billing:read') && (
@@ -96,12 +97,12 @@ export function TodayScreen({ today }: { today: string }) {
             />
           </>
         )}
-      </div>
+      </StatGrid>
 
       <div className="grid gap-8 xl:grid-cols-[1fr_24rem]">
         <section aria-labelledby="schedule">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h2 id="schedule" className="text-xl font-semibold">
+            <h2 id="schedule" className="heading text-xl">
               {mine ? 'My schedule' : 'Schedule'}
             </h2>
             {role === 'vet' && (
@@ -175,7 +176,7 @@ function WalkInQueue() {
   });
   return (
     <section aria-labelledby="walk-ins">
-      <h2 id="walk-ins" className="mb-3 text-xl font-semibold">
+      <h2 id="walk-ins" className="mb-3 heading text-xl">
         Walk-in queue
       </h2>
       <Card className="p-0">
@@ -288,7 +289,7 @@ function VaccinationsDue() {
   const today = new Date().toISOString().slice(0, 10);
   return (
     <section aria-labelledby="vaccinations">
-      <h2 id="vaccinations" className="mb-3 text-xl font-semibold">
+      <h2 id="vaccinations" className="mb-3 heading text-xl">
         Vaccinations due
       </h2>
       <Card className="p-0">

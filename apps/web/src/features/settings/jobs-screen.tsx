@@ -6,7 +6,16 @@ import {
   RetryDeadLetterDocument,
 } from '@vetos/graphql-schema';
 import { useGqlMutation, useGqlQuery } from '@vetos/graphql-schema/react';
-import { Badge, Button, DataTable, EmptyState, PageHeader, StatTile, useToast } from '@vetos/ui';
+import {
+  Badge,
+  Button,
+  DataTable,
+  EmptyState,
+  PageHeader,
+  StatGrid,
+  StatTile,
+  useToast,
+} from '@vetos/ui';
 import { formatDateTime, titleCase } from '@vetos/utils';
 import { QueryBoundary, errorMessage } from '@/components/common';
 
@@ -44,7 +53,7 @@ export function JobsScreen() {
           const open = deadLetters.filter((d) => !d.resolvedAt).length;
           return (
             <>
-              <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <StatGrid className="mb-8">
                 <StatTile label="Waiting" value={String(sum('waiting'))} />
                 <StatTile label="Running" value={String(sum('active'))} />
                 <StatTile label="Scheduled" value={String(sum('delayed'))} />
@@ -53,8 +62,8 @@ export function JobsScreen() {
                   value={String(open)}
                   {...(open > 0 ? { detail: 'Needs attention', tone: 'bad' as const } : {})}
                 />
-              </div>
-              <h2 className="mb-3 text-xl font-semibold">Failed jobs</h2>
+              </StatGrid>
+              <h2 className="mb-3 heading text-xl">Failed jobs</h2>
               <DataTable
                 caption="Failed jobs"
                 rows={deadLetters}

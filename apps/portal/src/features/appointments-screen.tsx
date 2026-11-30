@@ -49,7 +49,7 @@ export function AppointmentsScreen() {
           const { upcoming, past } = splitAppointments(myAppointments);
           return (
             <>
-              <h2 className="mb-3 text-xl font-semibold">Upcoming</h2>
+              <h2 className="mb-3 heading text-xl">Upcoming</h2>
               {upcoming.length === 0 ? (
                 <Card className="mb-8">
                   <EmptyState title="Nothing booked" />
@@ -84,7 +84,7 @@ export function AppointmentsScreen() {
                   ))}
                 </ul>
               )}
-              <h2 className="mb-3 text-xl font-semibold">Past visits</h2>
+              <h2 className="mb-3 heading text-xl">Past visits</h2>
               {past.length === 0 ? (
                 <Card>
                   <EmptyState title="No past visits" />

@@ -6,7 +6,7 @@ INSERT INTO organisations (id, name, subscription_tier, settings) VALUES
 INSERT INTO tenants (id, org_id, name, slug, timezone, phone, address, branding, tenant_config) VALUES
   ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001',
    'Bondi Harbour Vets', 'bondi-harbour', 'Australia/Sydney', '+61255501001', '12 Campbell Parade, Bondi Beach NSW',
-   '{"primaryColour": "#0f6b5c", "logoUrl": null, "tagline": "Beachside care for every animal"}', '{}'),
+   '{"primaryColour": "#0f3d2e", "logoUrl": null, "tagline": "Beachside care for every animal"}', '{}'),
   ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001',
    'Fremantle Paws', 'fremantle-paws', 'Australia/Perth', '+61855502002', '88 South Terrace, Fremantle WA',
    '{"primaryColour": "#1d4f91", "logoUrl": null, "tagline": "Your neighbourhood vets"}', '{"slotMinutes": 20}');

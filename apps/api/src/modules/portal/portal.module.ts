@@ -99,7 +99,7 @@ export class PortalService {
       timezone: c.timezone,
       phone: c.phone,
       address: c.address,
-      primaryColour: (c.branding as { primaryColour?: string }).primaryColour ?? '#0f6b5c',
+      primaryColour: (c.branding as { primaryColour?: string }).primaryColour ?? '#0f3d2e',
     };
   }
 

@@ -185,7 +185,7 @@ function VisitForm({
 
       <Card as="section">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold">Treatments</h2>
+          <h2 className="heading text-xl">Treatments</h2>
           <AddTreatment
             services={services.data?.serviceItems ?? []}
             onAdd={(t) => treatments.append(t)}

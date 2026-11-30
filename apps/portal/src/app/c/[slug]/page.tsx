@@ -45,11 +45,11 @@ export default async function ClinicPage({ params }: Params) {
     <>
       {brand && <style>{brand}</style>}
       <PublicHeader />
-      <main id="main" className="mx-auto grid max-w-5xl gap-10 px-4 py-12 md:grid-cols-[1fr_20rem]">
+      <main id="main" className="mx-auto grid max-w-6xl gap-10 px-4 py-10 md:grid-cols-[1fr_20rem]">
         <div>
-          <h1 className="text-4xl font-bold">{clinic.name}</h1>
+          <h1 className="display text-5xl sm:text-6xl">{clinic.name}</h1>
           {clinic.branding.tagline && (
-            <p className="mt-2 text-lg text-ink-2">{clinic.branding.tagline}</p>
+            <p className="voice mt-4 text-2xl text-ink-2">{clinic.branding.tagline}</p>
           )}
           <div className="mt-8 flex flex-wrap gap-3">
             <a href={signIn(false)} className={buttonClass()}>
@@ -65,7 +65,7 @@ export default async function ClinicPage({ params }: Params) {
         </div>
         <div className="flex flex-col gap-4">
           <Card as="section">
-            <h2 className="mb-2 text-lg font-semibold">Contact</h2>
+            <h2 className="mb-2 heading text-lg">Contact</h2>
             {clinic.address && <p>{clinic.address}</p>}
             {clinic.phone && (
               <a
@@ -77,7 +77,7 @@ export default async function ClinicPage({ params }: Params) {
             )}
           </Card>
           <Card as="section">
-            <h2 className="mb-2 text-lg font-semibold">Opening hours</h2>
+            <h2 className="mb-2 heading text-lg">Opening hours</h2>
             <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
               {[1, 2, 3, 4, 5, 6, 0].map((d) => {
                 const h = hours[d];

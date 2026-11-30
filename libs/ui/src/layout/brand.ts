@@ -29,17 +29,20 @@ export function ensureContrast(hex: string, background: string, ratio = 4.5): st
   return toHex(rgb);
 }
 
+/** The house colour. A clinic that keeps it gets the hand-tuned theme, lime accents included. */
+export const DEFAULT_BRAND = '#0f3d2e';
+
 /**
  * A clinic picks one colour. Every shade is derived from it and corrected, so no choice of brand can
  * make text unreadable in either theme. Returns null for anything that is not a colour.
  */
 export function brandStyles(hex: string | null | undefined): string | null {
-  if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return null;
+  if (!hex || !/^#[0-9a-f]{6}$/i.test(hex) || hex.toLowerCase() === DEFAULT_BRAND) return null;
   const light = ensureContrast(hex, '#ffffff', 5);
-  const dark = ensureContrast(hex, '#171f1d', 6);
-  const onDark = contrastRatio(dark, '#08110f') >= 4.5 ? '#08110f' : '#ffffff';
+  const dark = ensureContrast(hex, '#0e2119', 6);
+  const onDark = contrastRatio(dark, '#0c1c15') >= 4.5 ? '#0c1c15' : '#ffffff';
   return [
     `:root{--brand:${light};--brand-strong:color-mix(in srgb,${light} 80%,#000);--brand-soft:color-mix(in srgb,${light} 12%,#fff);--brand-ink:color-mix(in srgb,${light} 80%,#000);--on-brand:#ffffff}`,
-    `[data-theme='dark']{--brand:${dark};--brand-strong:color-mix(in srgb,${dark} 80%,#fff);--brand-soft:color-mix(in srgb,${dark} 18%,#171f1d);--brand-ink:color-mix(in srgb,${dark} 70%,#fff);--on-brand:${onDark}}`,
+    `[data-theme='dark']{--brand:${dark};--brand-strong:color-mix(in srgb,${dark} 80%,#fff);--brand-soft:color-mix(in srgb,${dark} 18%,#0e2119);--brand-ink:color-mix(in srgb,${dark} 70%,#fff);--on-brand:${onDark}}`,
   ].join('');
 }

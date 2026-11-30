@@ -54,7 +54,7 @@ function Visits({ patientId }: { patientId: string }) {
               {h.edges.map(({ node: r }) => (
                 <Card as="li" key={r.id}>
                   <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
-                    <h3 className="text-lg font-semibold">{r.diagnosis ?? titleCase(r.kind)}</h3>
+                    <h3 className="heading text-lg">{r.diagnosis ?? titleCase(r.kind)}</h3>
                     <p className="text-ink-2">
                       {formatDate(r.createdAt, timezone)}, {r.vet?.fullName}
                     </p>

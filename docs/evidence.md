@@ -1,15 +1,15 @@
 # Evidence
 
 Figures measured on 30 November 2026 on an Apple silicon laptop (10 cores, 16 GB) with PostgreSQL 16 and Redis 7 local.
-They show the shape of the system. They are not Azure figures.
+They show the shape of the system. They are not Azure figures. The latency figures predate the design work, which did not touch those queries.
 
 ## Tests
 
 | Suite                                                                    | Result                                                    |
 | ------------------------------------------------------------------------ | --------------------------------------------------------- |
-| Unit, component, integration and API (Vitest, real PostgreSQL and Redis) | 567 passed                                                |
+| Unit, component, integration and API (Vitest, real PostgreSQL and Redis) | 569 passed                                                |
 | End-to-end, accessibility, responsive (Playwright, Chromium)             | 22 passed                                                 |
-| Line coverage                                                            | 95.1% (statements 94.3%, branches 85.6%, functions 91.9%) |
+| Line coverage                                                            | 95.1% (statements 94.3%, branches 85.6%, functions 91.8%) |
 | `npm audit`                                                              | 0 vulnerabilities                                         |
 | `terraform validate`, `actionlint`                                       | clean                                                     |
 
@@ -20,9 +20,9 @@ They show the shape of the system. They are not Azure figures.
 | auth                 | 99.0% |
 | jobs, graphql-schema | 98.9% |
 | db                   | 96.0% |
-| api                  | 95.8% |
+| api                  | 95.7% |
 | portal               | 95.0% |
-| web                  | 90.5% |
+| web                  | 90.6% |
 
 Not counted: process entry points, generated code, index files, test helpers.
 
@@ -53,6 +53,8 @@ Kept here because they explain parts of the design.
 | API run                 | NestJS printed raw errors, with personal data, outside the redacting logger                 | Own exception filter                                      |
 | Staff test              | RLS hid staff assignments from their home clinic                                            | Privileged read by ids RLS had already allowed            |
 | Axe                     | A button's accessible name did not contain its visible text                                 | Renamed                                                   |
+| Looking at a phone      | The portal hero's text crossed its artwork, which axe cannot see                            | Artwork moves below the text on small screens             |
+| Second Playwright run   | Two flows failed on data left by the first, so a CI retry would fail too                    | Unique text per run, and a free calendar slot             |
 | Review                  | Firefox is known not to drag a `<button>` (not run here)                                    | Calendar events are focusable elements with a button role |
 
 ## Not verified

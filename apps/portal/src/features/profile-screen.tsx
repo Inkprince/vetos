@@ -25,7 +25,7 @@ export function ProfileScreen() {
       <QueryBoundary query={query}>
         {({ myProfile }) => <ProfileForm profile={myProfile} />}
       </QueryBoundary>
-      <h2 className="mt-10 mb-3 text-xl font-semibold">How we contact you</h2>
+      <h2 className="mt-10 mb-3 heading text-xl">How we contact you</h2>
       <Preferences />
     </div>
   );

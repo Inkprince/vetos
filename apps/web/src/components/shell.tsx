@@ -4,6 +4,7 @@ import { useCan, useSession } from '@vetos/auth/react';
 import { MessageThreadsDocument, NotificationsDocument, csrfToken } from '@vetos/graphql-schema';
 import { useGqlQuery } from '@vetos/graphql-schema/react';
 import {
+  Avatar,
   Button,
   type NavItem,
   type NavSection,
@@ -25,6 +26,7 @@ import {
   PawPrint,
   Receipt,
   ScrollText,
+  Search,
   Settings,
   ShieldCheck,
   SlidersHorizontal,
@@ -34,7 +36,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Logo } from './logo';
 
@@ -215,6 +217,40 @@ export function ClinicSwitcher({ clinics }: { clinics: readonly { id: string; na
   );
 }
 
+/** Vets look up a patient more than they do anything else, so it is one field on every page. */
+function PatientSearch() {
+  const router = useRouter();
+  return (
+    <search className="min-w-0 max-w-md flex-1">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const q = new FormData(e.currentTarget).get('q');
+          router.push(
+            `/patients?${new URLSearchParams({ q: typeof q === 'string' ? q.trim() : '' })}`,
+          );
+        }}
+        className="relative"
+      >
+        <label htmlFor="global-search" className="sr-only">
+          Find a patient
+        </label>
+        <Search
+          aria-hidden
+          className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-ink-2"
+        />
+        <input
+          id="global-search"
+          name="q"
+          type="search"
+          placeholder="Find a patient"
+          className="min-h-10 w-full rounded-full border border-line-strong bg-surface pr-4 pl-10 text-ink placeholder:text-ink-2"
+        />
+      </form>
+    </search>
+  );
+}
+
 function SignOut() {
   const [csrf, setCsrf] = useState('');
   useEffect(() => setCsrf(csrfToken(document.cookie, 'web')), []);
@@ -289,23 +325,27 @@ export function Shell({
       />
       <div className="min-w-0 flex-1">
         {hasClinic && (
-          <div className="flex justify-end px-4 pt-4 sm:px-8">
-            <Link
-              href="/notifications"
-              className="inline-flex min-h-9 items-center gap-2 rounded-control px-3 font-semibold hover:bg-surface-2"
-            >
-              <Bell aria-hidden className="size-5" />
-              Notifications
-              {unread > 0 && (
-                <span className="rounded-full bg-bad-soft px-2 text-sm text-bad">
-                  <span aria-hidden>{unread}</span>
-                  <span className="sr-only">{`${unread} unread`}</span>
-                </span>
-              )}
-            </Link>
+          <div className="sticky top-0 z-20 border-b border-line bg-canvas/90 backdrop-blur-md">
+            <div className="mx-auto flex min-h-16 max-w-[90rem] items-center gap-3 px-4 sm:px-8">
+              {can('patients:read') && <PatientSearch />}
+              <Link
+                href="/notifications"
+                className="ml-auto inline-flex min-h-10 items-center gap-2 rounded-full bg-surface-2 px-4 text-sm font-semibold transition duration-300 ease-out-soft hover:bg-line"
+              >
+                <Bell aria-hidden className="size-4" />
+                <span className="max-sm:sr-only">Notifications</span>
+                {unread > 0 && (
+                  <span className="rounded-full bg-accent px-2 font-bold text-on-accent">
+                    <span aria-hidden>{unread}</span>
+                    <span className="sr-only">{`${unread} unread`}</span>
+                  </span>
+                )}
+              </Link>
+              <Avatar name={session.name} className="max-sm:hidden" />
+            </div>
           </div>
         )}
-        <main id="main" className="mx-auto max-w-[90rem] px-4 pt-2 pb-16 sm:px-8">
+        <main id="main" className="mx-auto max-w-[90rem] px-4 pt-8 pb-16 sm:px-8">
           {children}
         </main>
       </div>

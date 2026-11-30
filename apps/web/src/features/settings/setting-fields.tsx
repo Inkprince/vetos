@@ -53,6 +53,7 @@ export function SettingControl({
   if (f.kind === 'boolean')
     return (
       <Checkbox
+        className="w-52"
         label="On"
         checked={value === true}
         disabled={disabled}
@@ -62,7 +63,7 @@ export function SettingControl({
     );
   const scale = f.kind === 'percent' ? 100 : 1;
   return (
-    <span className="flex items-center gap-2">
+    <span className="flex w-52 items-center gap-2">
       <Input
         label={f.label}
         hideLabel
@@ -72,7 +73,7 @@ export function SettingControl({
         value={typeof value === 'number' && !Number.isNaN(value) ? String(value / scale) : ''}
         onChange={(e) => onChange(Math.round(e.target.valueAsNumber * scale))}
       />
-      <span className="text-ink-2">{f.unit}</span>
+      <span className="w-20 text-ink-2">{f.unit}</span>
     </span>
   );
 }

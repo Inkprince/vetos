@@ -38,7 +38,7 @@ export class TenancyResolver {
   branding(@Parent() clinic: Clinic): Branding {
     const b = clinic.branding as Partial<Branding>;
     return {
-      primaryColour: b.primaryColour ?? '#0f6b5c',
+      primaryColour: b.primaryColour ?? '#0f3d2e',
       logoUrl: b.logoUrl ?? null,
       tagline: b.tagline ?? null,
     };

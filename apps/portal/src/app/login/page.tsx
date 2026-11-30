@@ -27,7 +27,7 @@ export default async function LoginPage({
         <Link href="/" className="mb-8 inline-block">
           <Logo />
         </Link>
-        <h1 className="text-2xl font-bold">Sign in</h1>
+        <h1 className="display text-3xl">Sign in</h1>
         {error && (
           <Alert tone="bad" className="mt-5">
             {ERRORS[error] ?? ERRORS['state']}

@@ -23,7 +23,7 @@ export default async function LoginPage({
     <main id="main" className="flex min-h-dvh items-center justify-center p-4">
       <Card className="w-full max-w-md p-8">
         <Logo className="mb-8" />
-        <h1 className="text-2xl font-bold">Sign in to your clinic</h1>
+        <h1 className="display text-3xl">Sign in to your clinic</h1>
         {error && (
           <Alert tone="bad" className="mt-5">
             {ERRORS[error] ?? ERRORS['state']}

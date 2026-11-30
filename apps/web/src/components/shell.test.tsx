@@ -5,6 +5,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { address } from '../../test/navigation';
 import { renderScreen } from '../../test/render';
 import { server } from '../../test/server';
 import ErrorPage from '../app/error';
@@ -71,6 +72,12 @@ describe('Shell', () => {
     await waitFor(() =>
       expect(document.querySelector<HTMLInputElement>('input[name="csrf"]')!.value).toBe('tok'),
     );
+  });
+
+  it('finds a patient from any page', async () => {
+    renderScreen(<Shell clinics={[]}>x</Shell>);
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Find a patient' }), ' bis {Enter}');
+    expect(address()).toBe('/patients?q=bis');
   });
 
   it('switches clinic with a full reload, and says when it cannot', async () => {

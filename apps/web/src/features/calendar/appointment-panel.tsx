@@ -139,7 +139,7 @@ function Details({ appointment: a }: { appointment: Appointment }) {
 
       {a.medicalRecord && (
         <section>
-          <h3 className="mb-2 text-lg font-semibold">Visit notes</h3>
+          <h3 className="mb-2 heading text-lg">Visit notes</h3>
           {a.medicalRecord.diagnosis && (
             <p className="font-semibold">{a.medicalRecord.diagnosis}</p>
           )}
@@ -155,7 +155,7 @@ function Details({ appointment: a }: { appointment: Appointment }) {
       )}
       {a.status === 'completed' && (a.invoice || can('billing:write')) && (
         <section>
-          <h3 className="mb-2 text-lg font-semibold">Invoice</h3>
+          <h3 className="mb-2 heading text-lg">Invoice</h3>
           {a.invoice ? (
             <p className="flex flex-wrap items-center gap-3">
               <TextLink href={`/billing/${a.invoice.id}`}>{a.invoice.number}</TextLink>
@@ -211,7 +211,7 @@ function MoveForm({ appointment: a, onDone }: { appointment: Appointment; onDone
         submit();
       }}
     >
-      <h3 className="text-lg font-semibold">Move appointment</h3>
+      <h3 className="heading text-lg">Move appointment</h3>
       {error && <Alert tone="bad">{error}</Alert>}
       <div className="grid gap-4 sm:grid-cols-2">
         <Input label="Date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />

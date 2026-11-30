@@ -2,7 +2,7 @@
 import { useSession } from '@vetos/auth/react';
 import { ClinicDashboardDocument } from '@vetos/graphql-schema';
 import { useGqlQuery } from '@vetos/graphql-schema/react';
-import { BarChart, Card, LineChart, Meter, PageHeader, StatTile } from '@vetos/ui';
+import { BarChart, Card, LineChart, Meter, PageHeader, StatGrid, StatTile } from '@vetos/ui';
 import { formatDate, formatMoney, localDate, titleCase } from '@vetos/utils';
 import { QueryBoundary } from '@/components/common';
 import { DateRangePicker, useDateRange } from '@/components/date-range';
@@ -31,7 +31,7 @@ export function ReportsScreen() {
       <QueryBoundary query={query}>
         {({ clinicDashboard: d }) => (
           <div className="flex flex-col gap-6">
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatGrid>
               <StatTile label="Revenue collected" value={formatMoney(d.revenueCents)} />
               <StatTile
                 label="Appointments"
@@ -47,7 +47,7 @@ export function ReportsScreen() {
                     : `${Math.round(d.averageConsultMinutes)} min`
                 }
               />
-            </div>
+            </StatGrid>
             <div className="grid gap-6 xl:grid-cols-2">
               <LineChart
                 title="Revenue by day"
@@ -67,7 +67,7 @@ export function ReportsScreen() {
                 points={d.byType.map((t) => ({ label: titleCase(t.name), value: t.count }))}
               />
               <Card as="section">
-                <h2 className="mb-4 text-lg font-semibold">Rostered time booked</h2>
+                <h2 className="mb-4 heading text-lg">Rostered time booked</h2>
                 {d.staff.length === 0 ? (
                   <p className="text-ink-2">No vets were rostered in this period.</p>
                 ) : (

@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 import { PORTAL, WEB, signIn } from './helpers';
 
 test('an owner books, the vet completes the visit, and the owner pays', async ({ browser }) => {
+  // Unique, so a retry against the same database does not find the last run's visit.
+  const summary = `Ear drops twice a day for a week (${Date.now()}).`;
   const owner = await (await browser.newContext()).newPage();
   await signIn(owner, PORTAL, 'David Marsh');
   await owner.goto(`${PORTAL}/book`);
@@ -34,7 +36,7 @@ test('an owner books, the vet completes the visit, and the owner pays', async ({
 
   await vet.getByLabel(/Use a template/).selectOption({ label: 'Otitis externa' });
   await expect(vet.getByLabel('Diagnosis')).toHaveValue('Otitis externa');
-  await vet.getByLabel(/Summary for the owner/).fill('Ear drops twice a day for a week.');
+  await vet.getByLabel(/Summary for the owner/).fill(summary);
   await vet.getByRole('button', { name: 'Save visit notes' }).click();
   await expect(vet.getByText('Visit notes saved.')).toBeVisible();
 
@@ -60,7 +62,7 @@ test('an owner books, the vet completes the visit, and the owner pays', async ({
   await expect(owner.getByText('Paid, thank you')).toBeVisible({ timeout: 15_000 });
 
   await owner.goto(`${PORTAL}/appointments`);
-  await expect(owner.getByText('Ear drops twice a day for a week.')).toBeVisible();
+  await expect(owner.getByText(summary)).toBeVisible();
 });
 
 test('a new pet owner can sign up, add a pet and reach booking', async ({ page }) => {
@@ -100,14 +102,36 @@ test('moving an appointment by drag keeps its length', async ({ page }) => {
   await expect(card).toBeVisible();
   const label = /^\S+\s[ap]m\s(\w+)/.exec((await card.textContent()) ?? '')?.[1] ?? '';
   const from = await card.boundingBox();
-  const to = await page.getByRole('button', { name: /^Book Sun at 10:00\sam/i }).boundingBox();
+  // A Sunday slot that nothing overlaps, so the test can run again on the same database.
+  const taken = await page
+    .locator('[draggable="true"]')
+    .evaluateAll((cards) => cards.map((c) => c.getBoundingClientRect().toJSON() as DOMRect));
+  let slot = '';
+  let to: Awaited<ReturnType<typeof card.boundingBox>> = null;
+  for (const button of await page.getByRole('button', { name: /^Book Sun at \d+:00/i }).all()) {
+    const box = await button.boundingBox();
+    if (!box || !from || box.y + box.height < 250) continue;
+    const overlaps = taken.some(
+      (t) =>
+        t.left < box.x + box.width &&
+        t.right > box.x &&
+        t.top < box.y + from.height + 4 &&
+        t.bottom > box.y - 4,
+    );
+    if (overlaps) continue;
+    slot = /at (\S+)/.exec((await button.getAttribute('aria-label')) ?? '')?.[1] ?? '';
+    to = box;
+    break;
+  }
   if (!from || !to) throw new Error('The calendar is not on screen');
   await page.mouse.move(from.x + 20, from.y + 10);
   await page.mouse.down();
   await page.mouse.move(to.x + 30, to.y + 12, { steps: 12 });
   await page.mouse.up();
   await expect(page.getByText(/Appointment moved/)).toBeVisible();
-  const moved = page.getByRole('button', { name: new RegExp(`^10:00\\sam\\s${label}`) }).last();
+  const moved = page
+    .getByRole('button', { name: new RegExp(`^${slot}\\s[ap]m\\s${label}`) })
+    .last();
   await expect(moved).toBeVisible();
   expect((await moved.boundingBox())?.height).toBe(from.height);
 });

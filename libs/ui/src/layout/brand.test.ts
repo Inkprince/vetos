@@ -13,7 +13,7 @@ describe('clinic branding', () => {
       expect(contrastRatio(ensureContrast(hex, '#ffffff', 5), '#ffffff')).toBeGreaterThanOrEqual(
         4.5,
       );
-      expect(contrastRatio(ensureContrast(hex, '#171f1d', 6), '#171f1d')).toBeGreaterThanOrEqual(
+      expect(contrastRatio(ensureContrast(hex, '#0e2119', 6), '#0e2119')).toBeGreaterThanOrEqual(
         4.5,
       );
       const css = brandStyles(hex)!;
@@ -26,5 +26,6 @@ describe('clinic branding', () => {
     expect(brandStyles('red;}body{display:none')).toBeNull();
     expect(brandStyles('#0f6b5c}*{')).toBeNull();
     expect(brandStyles(null)).toBeNull();
+    expect(brandStyles('#0F3D2E')).toBeNull();
   });
 });

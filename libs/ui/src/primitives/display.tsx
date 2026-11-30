@@ -45,6 +45,21 @@ export const initials = (name: string): string =>
     .map((p) => p.charAt(0).toUpperCase())
     .join('');
 
+const AVATAR_TONES = [
+  'var(--tag-1)',
+  'var(--tag-2)',
+  'var(--tag-3)',
+  'var(--tag-4)',
+  'var(--tag-5)',
+];
+
+/** The same name always gets the same pastel. */
+export const avatarTone = (name: string): string => {
+  let sum = 0;
+  for (const c of name) sum = (sum * 31 + (c.codePointAt(0) ?? 0)) % 9973;
+  return AVATAR_TONES[sum % AVATAR_TONES.length] ?? 'var(--tag-1)';
+};
+
 const AVATAR = { sm: 'size-8 text-sm', md: 'size-10 text-sm', lg: 'size-16 text-xl' };
 
 /** Decorative beside a visible name, so it is hidden from screen readers unless `label` is set. */
@@ -64,7 +79,7 @@ export function Avatar({
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [src]);
   const shared = cn(
-    'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-soft font-semibold text-brand-ink',
+    'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold text-[#0c1c15]',
     AVATAR[size],
     className,
   );
@@ -82,6 +97,7 @@ export function Avatar({
   return (
     <span
       className={shared}
+      style={{ background: avatarTone(name) }}
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
     >
       {initials(name)}
@@ -199,7 +215,7 @@ export function EmptyState({
           {icon}
         </span>
       )}
-      <Tag className="text-lg font-semibold">{title}</Tag>
+      <Tag className="heading text-lg">{title}</Tag>
       {children && <div className="max-w-md text-ink-2">{children}</div>}
       {action && <div className="mt-3">{action}</div>}
     </div>

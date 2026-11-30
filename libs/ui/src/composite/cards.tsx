@@ -80,9 +80,11 @@ export function AppointmentCard(p: AppointmentCardProps) {
         p.className,
       )}
     >
-      <div className="w-20 shrink-0">
+      <div className="w-24 shrink-0">
         <p className="font-semibold tabular-nums">{formatTime(p.startTime, p.timezone)}</p>
-        <p className="text-sm text-ink-2 tabular-nums">to {formatTime(p.endTime, p.timezone)}</p>
+        <p className="text-sm whitespace-nowrap text-ink-2 tabular-nums">
+          to {formatTime(p.endTime, p.timezone)}
+        </p>
       </div>
       <div className="min-w-40 flex-1">
         <p className={cn('flex items-center gap-2 font-semibold', cancelled && 'line-through')}>
@@ -154,7 +156,7 @@ export function PatientSummary(p: PatientSummaryProps) {
     <div className={cn('flex items-start gap-4', p.className)}>
       <Avatar name={p.name} src={p.photoUrl ?? null} size="lg" />
       <div className="min-w-0">
-        <p className="text-xl font-semibold">{p.name}</p>
+        <p className="heading text-xl">{p.name}</p>
         <ul className="flex flex-wrap gap-x-4 gap-y-0.5 text-ink-2">
           {facts.map((f) => (
             <li key={f}>{f}</li>

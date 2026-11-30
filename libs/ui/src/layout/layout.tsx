@@ -31,7 +31,7 @@ export function PageHeader({
     >
       <div className="min-w-0">
         {back && <div className="mb-1">{back}</div>}
-        <h1 className="text-2xl font-bold break-words sm:text-3xl">{title}</h1>
+        <h1 className="display text-3xl break-words sm:text-4xl">{title}</h1>
         {description && <div className="mt-1 text-ink-2">{description}</div>}
       </div>
       {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
@@ -85,7 +85,7 @@ function NavList({
       {sections.map((section, index) => (
         <div key={section.title ?? index}>
           {section.title && (
-            <h2 className="px-3 pb-1.5 text-sm font-semibold text-ink-2">{section.title}</h2>
+            <h2 className="px-4 pb-2 text-sm font-medium text-ink-2">{section.title}</h2>
           )}
           <ul className="flex flex-col gap-0.5">
             {section.items.map(({ href, label, icon: Icon, badge }) => {
@@ -97,16 +97,16 @@ function NavList({
                     aria-current={active ? 'page' : undefined}
                     {...(onNavigate ? { onClick: onNavigate } : {})}
                     className={cn(
-                      'flex min-h-11 items-center gap-3 rounded-control px-3 transition-colors',
+                      'flex min-h-11 items-center gap-3 rounded-full px-4 transition duration-300 ease-out-soft',
                       active
-                        ? 'bg-brand-soft font-semibold text-brand-ink'
-                        : 'text-ink hover:bg-surface-2',
+                        ? 'bg-brand font-semibold text-on-brand'
+                        : 'text-ink hover:translate-x-0.5 hover:bg-surface-2',
                     )}
                   >
                     <Icon className="size-5 shrink-0" />
                     <span className="flex-1">{label}</span>
                     {badge ? (
-                      <span className="rounded-full bg-brand px-2 text-sm font-semibold text-on-brand">
+                      <span className="rounded-full bg-accent px-2 text-sm font-bold text-on-accent">
                         <span aria-hidden>{badge}</span>
                         <span className="sr-only">{`${badge} unread`}</span>
                       </span>
@@ -166,15 +166,15 @@ export function Sidebar({
       </Sheet>
       <aside
         className={cn(
-          'sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-line bg-surface lg:flex',
+          'sticky top-0 hidden h-dvh w-[16.5rem] shrink-0 flex-col border-r border-line bg-canvas lg:flex',
           className,
         )}
       >
-        <div className="px-5 py-5">{brand}</div>
-        <nav aria-label="Main" className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
+        <div className="px-6 pt-7 pb-6">{brand}</div>
+        <nav aria-label="Main" className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
           <NavList {...{ sections, pathname, Link }} />
         </nav>
-        {footer && <div className="border-t border-line p-4">{footer}</div>}
+        {footer && <div className="border-t border-line p-5">{footer}</div>}
       </aside>
     </>
   );
@@ -244,7 +244,7 @@ export function TabGroup({
                 className={cn(
                   '-mb-px min-h-11 border-b-2 px-3 font-semibold whitespace-nowrap',
                   selected
-                    ? 'border-brand text-brand-ink'
+                    ? 'border-brand text-ink'
                     : 'border-transparent text-ink-2 hover:text-ink',
                 )}
               >

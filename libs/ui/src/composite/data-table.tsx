@@ -104,7 +104,7 @@ export function DataTable<T>({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <caption className="sr-only">{caption}</caption>
-              <thead className="hidden border-b border-line bg-surface-2 sm:table-header-group">
+              <thead className="hidden border-b border-line sm:table-header-group">
                 <tr>
                   {columns.map((c) => {
                     const active = sort?.id === c.id ? sort.direction : null;
@@ -118,7 +118,9 @@ export function DataTable<T>({
                           active ? (active === 'asc' ? 'ascending' : 'descending') : undefined
                         }
                         className={cn(
-                          'px-4 py-2 text-sm font-semibold whitespace-nowrap text-ink-2',
+                          'px-4 py-2.5 align-middle text-sm font-medium text-ink-2 first:pl-5 last:pr-5',
+                          // Wide tables wrap their headings instead of scrolling sideways.
+                          columns.length < 7 && 'whitespace-nowrap',
                           c.align === 'right' && 'text-right',
                         )}
                       >
@@ -126,10 +128,13 @@ export function DataTable<T>({
                           <button
                             type="button"
                             onClick={() => toggle(c.id)}
-                            className="inline-flex min-h-8 items-center gap-1.5 rounded-control hover:text-ink"
+                            className={cn(
+                              'inline-flex min-h-8 items-center gap-1.5 rounded-control hover:text-ink',
+                              c.align === 'right' ? 'text-right' : 'text-left',
+                            )}
                           >
                             {c.header}
-                            <Icon aria-hidden className="size-3.5" />
+                            <Icon aria-hidden className="size-3.5 shrink-0" />
                           </button>
                         ) : (
                           c.header
@@ -143,13 +148,13 @@ export function DataTable<T>({
                 {visible.map((row) => (
                   <tr
                     key={rowKey(row)}
-                    className="block border-b border-line px-4 py-3 last:border-0 sm:table-row sm:p-0"
+                    className="block border-b border-line px-4 py-3 transition-colors last:border-0 hover:bg-surface-2/60 sm:table-row sm:p-0"
                   >
                     {columns.map((c, i) => (
                       <td
                         key={c.id}
                         className={cn(
-                          'flex items-baseline justify-between gap-4 py-0.5 sm:table-cell sm:px-4 sm:py-3',
+                          'flex items-baseline justify-between gap-4 py-0.5 sm:table-cell sm:px-4 sm:py-3.5 sm:first:pl-5 sm:last:pr-5',
                           i === 0 && 'block pb-1 sm:table-cell',
                           c.align === 'right' && 'tabular-nums sm:text-right',
                           c.hideOnMobile && 'hidden sm:table-cell',

@@ -10,6 +10,7 @@ import {
   LineChart,
   PageHeader,
   Select,
+  StatGrid,
   StatTile,
 } from '@vetos/ui';
 import { formatMoney, localDate } from '@vetos/utils';
@@ -62,7 +63,7 @@ export function GroupScreen() {
           const visits = shown.reduce((n, c) => n + c.appointments, 0);
           return (
             <div className="flex flex-col gap-6">
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <StatGrid>
                 <StatTile label="Revenue, all clinics" value={formatMoney(g.revenueCents)} />
                 <StatTile
                   label="Appointments, all clinics"
@@ -73,9 +74,9 @@ export function GroupScreen() {
                   value={formatMoney(g.clinics.reduce((n, c) => n + c.outstandingCents, 0))}
                 />
                 <StatTile label="Clinics" value={String(g.clinics.length)} />
-              </div>
+              </StatGrid>
               <section>
-                <h2 className="mb-3 text-xl font-semibold">Compare clinics</h2>
+                <h2 className="mb-3 heading text-xl">Compare clinics</h2>
                 <fieldset className="mb-4 flex flex-wrap gap-x-6 gap-y-2">
                   <legend className="sr-only">Clinics to compare</legend>
                   {g.clinics.map((c) => (

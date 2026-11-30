@@ -305,7 +305,7 @@ export class BillingService implements InvoiceGeneratorPort {
         name: clinic.name,
         address: clinic.address,
         phone: clinic.phone,
-        colour: (clinic.branding as { primaryColour?: string }).primaryColour ?? '#0f6b5c',
+        colour: (clinic.branding as { primaryColour?: string }).primaryColour ?? '#0f3d2e',
       },
       number: invoice.number,
       ownerName: owner.fullName,

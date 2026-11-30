@@ -193,7 +193,7 @@ function BookingForm({
           />
         </Card>
         <fieldset>
-          <legend className="mb-3 text-lg font-semibold">Choose a time</legend>
+          <legend className="mb-3 heading text-lg">Choose a time</legend>
           {slots.isLoading ? (
             <LoadingState rows={2} label="Loading times" />
           ) : times.length === 0 ? (

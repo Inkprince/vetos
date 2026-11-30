@@ -115,7 +115,7 @@ function Invoice({
       </Card>
       {i.instalments.length > 0 && (
         <section className="mb-6">
-          <h2 className="mb-3 text-xl font-semibold">Payment plan</h2>
+          <h2 className="mb-3 heading text-xl">Payment plan</h2>
           <ul className="list-disc pl-5">
             {i.instalments.map((x) => (
               <li key={x.id}>
@@ -127,7 +127,7 @@ function Invoice({
       )}
       {i.payments.length > 0 && (
         <section>
-          <h2 className="mb-3 text-xl font-semibold">Payments</h2>
+          <h2 className="mb-3 heading text-xl">Payments</h2>
           <ul className="list-disc pl-5">
             {i.payments.map((p) => (
               <li key={p.id}>

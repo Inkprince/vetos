@@ -139,7 +139,7 @@ beforeEach(() => {
 describe('home', () => {
   it('leads with money owing, next visits and overdue vaccinations', async () => {
     renderScreen(<HomeScreen />);
-    expect(screen.getByRole('heading', { name: 'Hello, David', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Hello,\s*David/, level: 1 })).toBeInTheDocument();
     expect(await screen.findByText('$110.00 to pay')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Pay invoice' })).toHaveAttribute(
       'href',

@@ -22,7 +22,7 @@ import { IdentityService } from './identity.service';
 import { TenancyRepository } from './tenancy.repository';
 import type { Clinic, Me, PublicClinic, ResolvedSetting } from './tenancy.types';
 
-const DEFAULT_BRANDING = { primaryColour: '#0f6b5c', logoUrl: null, tagline: null };
+const DEFAULT_BRANDING = { primaryColour: '#0f3d2e', logoUrl: null, tagline: null };
 
 @Injectable()
 export class TenancyService {

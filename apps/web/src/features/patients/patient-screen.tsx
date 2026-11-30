@@ -114,7 +114,7 @@ function Record({ patient }: { patient: Patient }) {
             <PatientSummary {...patient} today={today} />
           </Card>
           <Card as="section">
-            <h2 className="mb-3 text-lg font-semibold">Owner</h2>
+            <h2 className="mb-3 heading text-lg">Owner</h2>
             {patient.owner ? (
               <DescriptionList
                 items={[

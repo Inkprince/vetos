@@ -174,6 +174,17 @@ describe('patient list', () => {
     );
   });
 
+  it('follows a search made from the top bar', async () => {
+    visit('/patients');
+    server.use(mockOperation(PatientsDocument, () => ({ patients: connection([]) })));
+    renderScreen(<PatientsScreen />);
+    await screen.findByText('No patients yet');
+    act(() => visit('/patients?q=miso'));
+    await waitFor(() => expect(screen.getByRole('searchbox')).toHaveValue('miso'));
+    expect(await screen.findByText('No patients match “miso”')).toBeInTheDocument();
+    expect(address()).toBe('/patients?q=miso');
+  });
+
   it('explains an empty result', async () => {
     visit('/patients?q=zzz');
     server.use(mockOperation(PatientsDocument, () => ({ patients: connection([]) })));

@@ -6,7 +6,7 @@ import {
   PortalHomeDocument,
 } from '@vetos/graphql-schema';
 import { useGqlQuery } from '@vetos/graphql-schema/react';
-import { Alert, Avatar, Badge, Card, EmptyState, PageHeader, buttonClass } from '@vetos/ui';
+import { Alert, Avatar, Badge, Card, EmptyState, buttonClass } from '@vetos/ui';
 import { formatDate, formatDateTime, formatMoney, localDate, titleCase } from '@vetos/utils';
 import Link from 'next/link';
 import { QueryBoundary, TextLink } from '@/components/common';
@@ -23,7 +23,9 @@ export function HomeScreen() {
 
   return (
     <>
-      <PageHeader title={`Hello, ${name.split(' ')[0] ?? name}`} />
+      <h1 className="display mb-6 text-4xl sm:text-5xl">
+        Hello, <span className="voice">{name.split(' ')[0] ?? name}</span>
+      </h1>
       {owing.length > 0 && (
         <Alert
           tone={overdue.length > 0 ? 'bad' : 'info'}
@@ -45,7 +47,7 @@ export function HomeScreen() {
       )}
       <div className="grid gap-8 lg:grid-cols-2">
         <section className="min-w-0">
-          <h2 className="mb-3 text-xl font-semibold">Next visits</h2>
+          <h2 className="mb-3 heading text-xl">Next visits</h2>
           <QueryBoundary query={appointments}>
             {({ myAppointments }) => {
               const { upcoming } = splitAppointments(myAppointments);
@@ -82,7 +84,7 @@ export function HomeScreen() {
           </QueryBoundary>
         </section>
         <section className="min-w-0">
-          <h2 className="mb-3 text-xl font-semibold">Pets</h2>
+          <h2 className="mb-3 heading text-xl">Pets</h2>
           <QueryBoundary query={home}>
             {({ myPets, myClinic }) => (
               <>

@@ -25,7 +25,7 @@ export function NewPatientScreen() {
     <div className="max-w-3xl">
       <PageHeader title="New patient" back={<BackLink href="/patients">Patients</BackLink>} />
       <Card as="section" className="mb-6">
-        <h2 className="mb-4 text-xl font-semibold">1. Owner</h2>
+        <h2 className="mb-4 heading text-xl">1. Owner</h2>
         {owner ? (
           <div className="flex items-center justify-between gap-3">
             <p className="text-lg font-semibold">{owner.fullName}</p>
@@ -47,7 +47,7 @@ export function NewPatientScreen() {
       </Card>
       {owner && (
         <Card as="section">
-          <h2 className="mb-4 text-xl font-semibold">2. Patient</h2>
+          <h2 className="mb-4 heading text-xl">2. Patient</h2>
           <NewPatientForm key={owner.id} ownerId={owner.id} />
         </Card>
       )}

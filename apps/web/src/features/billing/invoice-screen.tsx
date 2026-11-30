@@ -131,7 +131,7 @@ function Invoice({ invoice: i }: { invoice: InvoiceDetailFragment }) {
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="flex min-w-0 flex-col gap-8">
           <section>
-            <h2 className="mb-3 text-xl font-semibold">Items</h2>
+            <h2 className="mb-3 heading text-xl">Items</h2>
             <DataTable
               caption="Invoice items"
               rows={i.items}
@@ -150,7 +150,7 @@ function Invoice({ invoice: i }: { invoice: InvoiceDetailFragment }) {
             />
           </section>
           <section>
-            <h2 className="mb-3 text-xl font-semibold">Payments</h2>
+            <h2 className="mb-3 heading text-xl">Payments</h2>
             <DataTable
               caption="Payments"
               rows={i.payments}
@@ -175,7 +175,7 @@ function Invoice({ invoice: i }: { invoice: InvoiceDetailFragment }) {
           </section>
           {i.instalments.length > 0 && (
             <section>
-              <h2 className="mb-3 text-xl font-semibold">Payment plan</h2>
+              <h2 className="mb-3 heading text-xl">Payment plan</h2>
               <DataTable
                 caption="Payment plan"
                 rows={i.instalments}

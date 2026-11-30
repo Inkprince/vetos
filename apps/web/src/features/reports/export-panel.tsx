@@ -34,7 +34,7 @@ export function ExportPanel({
   const rows = query.data?.reportExports ?? [];
   return (
     <Card as="section">
-      <h2 className="mb-4 text-lg font-semibold">Export</h2>
+      <h2 className="mb-4 heading text-lg">Export</h2>
       <div className="mb-5 flex flex-wrap items-end gap-3">
         <Select
           label="Report"

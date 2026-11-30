@@ -31,10 +31,16 @@ export function PatientsScreen() {
   const paging = useCursorPaging();
   const { set } = url;
   const current = url.get('q') ?? '';
+  const [seen, setSeen] = useState(current);
+  if (current !== seen) {
+    // The top bar searched while this page was open.
+    setSeen(current);
+    if (current !== search) setText(current);
+  }
   useEffect(() => {
     // A new search starts from its first page.
-    if (search !== current) set({ q: search, after: null, before: null });
-  }, [search, current, set]);
+    if (text.trim() === search && search !== current) set({ q: search, after: null, before: null });
+  }, [text, search, current, set]);
 
   const query = useGqlQuery(
     PatientsDocument,

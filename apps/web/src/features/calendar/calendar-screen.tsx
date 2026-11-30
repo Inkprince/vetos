@@ -162,7 +162,7 @@ export function CalendarScreen() {
             onClick={() => url.set({ date: step(view, date, 1) })}
             icon={<ChevronRight aria-hidden className="size-4" />}
           />
-          <h2 className="ml-2 text-lg font-semibold" aria-live="polite">
+          <h2 className="ml-2 heading text-lg" aria-live="polite">
             {heading(view, date)}
           </h2>
         </div>
@@ -178,14 +178,14 @@ export function CalendarScreen() {
           <div
             role="group"
             aria-label="View"
-            className="flex rounded-control border border-line-strong"
+            className="flex rounded-full border border-line-strong bg-surface p-0.5"
           >
             {VIEWS.map((v) => (
               <Button
                 key={v}
                 variant={v === view ? 'primary' : 'ghost'}
                 aria-pressed={v === view}
-                className="min-h-10.5 rounded-none first:rounded-l-control last:rounded-r-control"
+                className="min-h-10"
                 onClick={() => url.set({ view: v })}
               >
                 {titleCase(v)}

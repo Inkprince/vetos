@@ -321,7 +321,7 @@ function TimeGrid({
                       width: `calc(${100 / lanes}% - 6px)`,
                     }}
                     className={cn(
-                      'absolute overflow-hidden rounded-control border border-l-4 px-2 py-0.5 text-left text-sm leading-tight text-ink',
+                      'absolute overflow-hidden rounded-lg border border-l-4 px-2 py-0.5 text-left text-sm leading-tight text-ink',
                       EVENT_STYLE[e.status],
                       movable && 'cursor-grab',
                       dragId === e.id && 'opacity-50',

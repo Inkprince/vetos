@@ -12,5 +12,7 @@ export default {
   turbopack: { root },
   poweredByHeader: false,
   reactStrictMode: true,
+  // `next dev` would otherwise write AGENTS.md into the repository.
+  agentRules: false,
   experimental: { optimizePackageImports: ['lucide-react', '@vetos/ui'] },
 };

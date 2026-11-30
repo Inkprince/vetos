@@ -7,13 +7,13 @@ export type ButtonSize = 'sm' | 'md';
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-brand text-on-brand hover:bg-brand-strong border-transparent',
-  secondary: 'bg-surface text-ink border-line-strong hover:bg-surface-2',
+  secondary: 'bg-surface text-ink border-line-strong hover:bg-surface-2 hover:border-ink',
   ghost: 'bg-transparent text-ink border-transparent hover:bg-surface-2',
   danger: 'bg-surface text-bad border-bad hover:bg-bad-soft',
 };
 const SIZES: Record<ButtonSize, string> = {
-  sm: 'min-h-9 px-3 text-sm',
-  md: 'min-h-11 px-4 text-base',
+  sm: 'min-h-9 px-3.5 text-sm',
+  md: 'min-h-11 px-5 text-base',
 };
 
 export const buttonClass = (
@@ -22,7 +22,8 @@ export const buttonClass = (
   className?: string,
 ) =>
   cn(
-    'inline-flex items-center justify-center gap-2 rounded-control border font-semibold transition-colors',
+    'inline-flex items-center justify-center gap-2 rounded-full border font-semibold tracking-[-0.01em]',
+    'transition duration-300 ease-out-soft active:scale-[0.97]',
     'disabled:cursor-not-allowed disabled:opacity-60',
     VARIANTS[variant],
     SIZES[size],

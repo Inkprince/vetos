@@ -76,15 +76,15 @@ export function Shell({ children }: { children: ReactNode }) {
           aria-current={href === current ? 'page' : undefined}
           {...(onNavigate ? { onClick: onNavigate } : {})}
           className={cn(
-            'inline-flex min-h-11 items-center gap-2 rounded-control px-3',
+            'inline-flex min-h-10 items-center gap-2 rounded-full px-4 transition duration-300 ease-out-soft',
             stacked && 'flex w-full gap-3',
-            href === current ? 'bg-brand-soft font-semibold text-brand-ink' : 'hover:bg-surface-2',
+            href === current ? 'bg-brand font-semibold text-on-brand' : 'hover:bg-surface-2',
           )}
         >
           {stacked && <Icon aria-hidden className="size-5" />}
           {label}
           {href === '/messages' && unread > 0 && (
-            <span className="rounded-full bg-brand px-2 text-sm font-semibold text-on-brand">
+            <span className="rounded-full bg-accent px-2 text-sm font-bold text-on-accent">
               <span aria-hidden>{unread}</span>
               <span className="sr-only">{`${unread} unread`}</span>
             </span>
@@ -95,7 +95,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <header className="border-b border-line bg-surface">
+      <header className="sticky top-0 z-20 border-b border-line bg-canvas/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <Link href="/home" className="flex min-w-0 items-center">
             <Logo compact />
@@ -118,7 +118,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </Button>
           </div>
         </div>
-        <nav aria-label="Main" className="mx-auto hidden max-w-6xl px-1 pb-2 lg:block">
+        <nav aria-label="Main" className="mx-auto hidden max-w-6xl px-2 pb-3 lg:block">
           <ul className="flex flex-wrap items-center gap-1">
             {links()}
             <li className="ml-auto flex">
