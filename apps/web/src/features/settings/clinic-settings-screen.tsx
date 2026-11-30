@@ -191,7 +191,7 @@ function HoursForm({ data }: { data: Data }) {
                 }
               />
               {h ? (
-                <span className="flex items-center gap-2">
+                <span className="flex flex-wrap items-center gap-2">
                   <Input
                     label={`${DAYS[day]} opens`}
                     hideLabel
