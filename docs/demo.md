@@ -2,15 +2,15 @@
 
 Why it works this way: [ADR 0019](adr/0019-demo-mode.md). Nothing here is for real clinics. Production is [Azure](../infra/terraform).
 
-| Part                    | Host                  | Settings                                                          |
-| ----------------------- | --------------------- | ----------------------------------------------------------------- |
-| Clinic app              | Vercel `vetos`        | Build `npx next build apps/web`, output `apps/web/.next`          |
-| Portal and public pages | Vercel `vetos-portal` | Build `npx next build apps/portal`, output `apps/portal/.next`    |
-| API, worker, sign-in    | Render                | [`render.yaml`](../render.yaml)                                   |
-| Redis                   | Render Key Value      | [`render.yaml`](../render.yaml)                                   |
-| PostgreSQL              | Neon                  | A database named `vetos_demo`, direct connection (not the pooler) |
+| Part                    | Host                                                   | Settings                                                          |
+| ----------------------- | ------------------------------------------------------ | ----------------------------------------------------------------- |
+| Clinic app              | Vercel `vetos`                                         | Build `npx next build apps/web`, output `apps/web/.next`          |
+| Portal and public pages | Vercel `vetos-portal`, <https://vetos-pets.vercel.app> | Build `npx next build apps/portal`, output `apps/portal/.next`    |
+| API, worker, sign-in    | Render                                                 | [`render.yaml`](../render.yaml)                                   |
+| Redis                   | Render Key Value                                       | [`render.yaml`](../render.yaml)                                   |
+| PostgreSQL              | Neon                                                   | A database named `vetos_demo`, direct connection (not the pooler) |
 
-Both Vercel projects use the repository root as their root directory, `npm ci`, and the Next.js preset.
+Both Vercel projects use the repository root as their root directory, `npm ci`, Node 22 and the Next.js preset.
 
 ## Environment
 

@@ -10,7 +10,7 @@ services:
     ipAllowList: []
 
   - type: web
-    name: vetos-api
+    name: vetos-demo-api
     runtime: node
     plan: free
     region: virginia
