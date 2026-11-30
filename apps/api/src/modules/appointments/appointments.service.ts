@@ -235,7 +235,7 @@ export class AppointmentsService {
     // The person who made the change already knows about it.
     const recipients = [
       request(owner.userId, title, wording[change], '/appointments'),
-      request(a.vetId, title, wording[change], `/calendar?appointment=${a.id}`),
+      request(a.vetId, title, wording[change], `/calendar/appointment/${a.id}`),
     ].filter((r) => r.userId !== user.userId);
     await createNotifications(this.db, this.queue, recipients);
   }

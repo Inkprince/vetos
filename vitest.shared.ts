@@ -23,6 +23,10 @@ export const alias = [
     find: /^@vetos\/graphql-schema\/testing$/,
     replacement: r('./libs/graphql-schema/src/testing/index.ts'),
   },
+  {
+    find: /^@vetos\/graphql-schema\/react$/,
+    replacement: r('./libs/graphql-schema/src/react/index.ts'),
+  },
   { find: /^@vetos\/graphql-schema$/, replacement: r('./libs/graphql-schema/src/index.ts') },
   { find: /^@vetos\/ui$/, replacement: r('./libs/ui/src/index.ts') },
 ];

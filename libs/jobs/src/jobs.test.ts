@@ -66,6 +66,7 @@ const makeDeps = (over: { clock?: ProcessorDeps['clock']; crm?: null } = {}) => 
     logger: new JsonLogger({ service: 'test', write: () => undefined }),
     clock: over.clock ?? (() => new Date()),
     portalUrl: 'https://portal.test',
+    webUrl: 'https://web.test',
   } satisfies ProcessorDeps;
   return { ...deps, p: createProcessors(deps) };
 };
@@ -237,6 +238,20 @@ describe('delivery', () => {
       id,
     ]);
     expect(await statusOf(id)).toBe('sent');
+  });
+
+  it('links each audience to its own app', async () => {
+    for (const [user, host] of [
+      [ids.david, 'https://portal.test/invoices'],
+      [ids.sarah, 'https://web.test/invoices'],
+    ] as const) {
+      const id = await insert('email', user);
+      await d.p['notification.deliver']({ tenantId: ids.bondi, notificationId: id });
+      expect(d.email.send).toHaveBeenLastCalledWith(
+        expect.objectContaining({ text: expect.stringContaining(host) }),
+        id,
+      );
+    }
   });
 
   it('texts the owner and skips staff without a phone', async () => {

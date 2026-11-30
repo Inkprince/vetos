@@ -28,6 +28,7 @@
       "@vetos/auth/react": ["./libs/auth/src/react/index.ts"],
       "@vetos/jobs": ["./libs/jobs/src/index.ts"],
       "@vetos/graphql-schema": ["./libs/graphql-schema/src/index.ts"],
+      "@vetos/graphql-schema/react": ["./libs/graphql-schema/src/react/index.ts"],
       "@vetos/graphql-schema/testing": ["./libs/graphql-schema/src/testing/index.ts"],
       "@vetos/ui": ["./libs/ui/src/index.ts"]
     }

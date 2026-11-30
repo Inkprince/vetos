@@ -3,6 +3,7 @@ export * from './cn';
 export * from './composite/calendar';
 export * from './composite/cards';
 export * from './composite/data-table';
+export * from './layout/brand';
 export * from './layout/layout';
 export * from './layout/overlays';
 export * from './layout/theme-script';

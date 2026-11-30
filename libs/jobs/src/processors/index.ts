@@ -37,6 +37,7 @@ export interface ProcessorDeps {
   logger: JsonLogger;
   clock: Clock;
   portalUrl: string;
+  webUrl: string;
 }
 
 export type Processors = { [N in JobName]: (payload: JobPayload<N>) => Promise<void> };
@@ -319,7 +320,7 @@ export function createProcessors(deps: ProcessorDeps): Processors {
               type: 'task_overdue' as const,
               title: 'A visit still needs its notes',
               body: 'You completed a visit today that has no medical record yet.',
-              link: `/appointments/${a.id}`,
+              link: `/calendar/appointment/${a.id}`,
               dedupeKey: `unsigned:${a.id}`,
             })),
           );
@@ -332,10 +333,11 @@ export function createProcessors(deps: ProcessorDeps): Processors {
           status: string;
           channel: string;
           payload: { title: string; body: string; link: string | null };
+          role: string;
           email_enc: string;
           phone_enc: string | null;
         }>(
-          `SELECT n.status, n.channel, n.payload, u.email_enc, o.phone_enc
+          `SELECT n.status, n.channel, n.payload, u.role, u.email_enc, o.phone_enc
            FROM notifications n JOIN users u ON u.id = n.user_id
            LEFT JOIN owners o ON o.user_id = u.id AND o.tenant_id = n.tenant_id
            WHERE n.id = $1`,
@@ -355,7 +357,8 @@ export function createProcessors(deps: ProcessorDeps): Processors {
           }
           await deps.sms.send(phone, n.payload.body, notificationId);
         } else {
-          const link = n.payload.link ? `${deps.portalUrl}${n.payload.link}` : null;
+          const app = n.role === 'pet_owner' ? deps.portalUrl : deps.webUrl;
+          const link = n.payload.link ? `${app}${n.payload.link}` : null;
           await deps.email.send(
             {
               to: cipher.decrypt(n.email_enc),

@@ -44,6 +44,7 @@ export async function startJobRuntime(app: INestApplicationContext): Promise<Run
     invoices: get(BillingService),
     reports: get(ReportingService),
     portalUrl: config.PORTAL_URL,
+    webUrl: config.WEB_URL,
   };
   await queue.installSchedules();
   observeGauges({ queueDepth: () => queue.stats(), pool: () => deps.db.poolStats });
