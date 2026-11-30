@@ -16,6 +16,7 @@ export default tseslint.config(
       '.nx/**',
       'libs/graphql-schema/src/generated/**',
       'playwright-report/**',
+      'docs/**',
     ],
   },
   js.configs.recommended,

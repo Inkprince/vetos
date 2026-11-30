@@ -24,8 +24,8 @@
     "db:reset": "tsx libs/db/src/cli.ts reset",
     "graphql:schema": "nx run api:schema",
     "graphql:codegen": "graphql-codegen --config libs/graphql-schema/codegen.ts",
-    "graphql:check": "tsx libs/graphql-schema/src/schema-diff.ts",
-    "prepare": "husky || true"
+    "prepare": "husky || true",
+    "load-test": "node scripts/load-test.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
