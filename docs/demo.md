@@ -18,7 +18,7 @@ Vercel, both projects: `DEMO_MODE=true`, `API_URL`, `API_PUBLIC_URL`, `WEB_URL`,
 followed by `/idp`), `OIDC_AUDIENCE`, `OIDC_CLIENT_ID`, `OIDC_CLAIM_NAMESPACE`, `SESSION_SECRET` (different in each project).
 The portal also needs `PAYMENTS_PROVIDER=fake`.
 
-Render: the values marked `sync: false` in the blueprint. The three database URLs use the same database with different users:
+Render: apply the blueprint, or create the same two services with the Render CLI. The values marked `sync: false` in the blueprint are yours to set. The three database URLs use the same database with different users:
 the Neon owner for `MIGRATION_DATABASE_URL` (add `?sslmode=verify-full`), and two users of your choice for the others, which the API
 creates with the passwords you give.
 

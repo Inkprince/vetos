@@ -6,6 +6,16 @@ reporting for the clinic, and a portal where pet owners book, read visit summari
 Each clinic is a tenant. PostgreSQL row-level security keeps its data apart from every other clinic's, and
 integration tests prove it under concurrent load.
 
+## Try it
+
+| Site                    | Address                           | Sign in as                                                                    |
+| ----------------------- | --------------------------------- | ----------------------------------------------------------------------------- |
+| Pet owners, and clinics | <https://vetos-pets.vercel.app>   | David Marsh                                                                   |
+| Clinic app              | <https://vetos-clinic.vercel.app> | Sarah Lindqvist, Dr James Whitlock, Grace Pham or Michelle Okafor (see below) |
+
+The data is made up and resets at least daily. The first visit after a quiet spell takes about a minute, because the
+free host sleeps. [How the demo is hosted](docs/demo.md).
+
 ## Run it
 
 You need Node 22.13 or later and Docker (or your own PostgreSQL 16 and Redis 7).

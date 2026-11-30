@@ -61,7 +61,7 @@ Kept here because they explain parts of the design.
 
 ## Not verified
 
-- Docker images and Azure deployment have not been run. The standalone Next.js server and the migration bundle were run from the same
-  file layout the images use.
+- The Docker images build in CI and have not been run. Nothing has been deployed to Azure. The public demonstration runs on Vercel,
+  Render and Neon instead ([demo](demo.md)); the key flows, access control and accessibility suites pass against it.
 - SendGrid, Twilio, Stripe, Auth0, Salesforce, ClamAV and Azure Blob adapters are tested against mocks only (ClamAV against a local socket).
 - Playwright ran on Chromium. Firefox and Safari were not run.
