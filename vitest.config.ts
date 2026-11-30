@@ -25,7 +25,7 @@ export default defineConfig({
         'libs/db/src/cli.ts',
         'libs/graphql-schema/src/schema-diff.ts',
       ],
-      thresholds: { statements: 80, branches: 70, functions: 80, lines: 80 },
+      thresholds: { statements: 90, branches: 80, functions: 88, lines: 90 },
     },
   },
 });

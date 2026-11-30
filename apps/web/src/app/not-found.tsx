@@ -7,6 +7,7 @@ export default function NotFound() {
   return (
     <main id="main">
       <EmptyState
+        heading="h1"
         title="Page not found"
         action={
           <Link href="/" className={buttonClass()}>

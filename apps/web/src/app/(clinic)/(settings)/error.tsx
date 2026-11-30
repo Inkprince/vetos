@@ -15,6 +15,7 @@ export default function ErrorPage({
   }, [error.digest]);
   return (
     <EmptyState
+      heading="h1"
       title="This page could not be loaded"
       action={<Button onClick={reset}>Try again</Button>}
     >

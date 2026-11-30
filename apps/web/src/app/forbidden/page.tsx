@@ -7,6 +7,7 @@ export default function ForbiddenPage() {
   return (
     <main id="main">
       <EmptyState
+        heading="h1"
         title="Your role does not include this page"
         action={
           <Link href="/" className={buttonClass()}>

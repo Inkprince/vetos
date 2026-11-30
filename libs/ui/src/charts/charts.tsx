@@ -93,8 +93,8 @@ export interface ChartProps {
 }
 
 const plain = (v: number) => v.toLocaleString('en-AU');
-const W = 720;
-const H = 240;
+const W = 560;
+const H = 220;
 const PAD = { top: 12, right: 16, bottom: 28, left: 56 };
 
 const summarise = (
@@ -127,7 +127,7 @@ function Axis({
             y={y(t)}
             dy="0.32em"
             textAnchor="end"
-            className="fill-ink-2 text-[13px] tabular-nums"
+            className="fill-ink-2 text-[14px] tabular-nums"
           >
             {formatTick(t)}
           </text>
@@ -222,7 +222,7 @@ export function LineChart({
                 textAnchor={
                   i === 0 && last > 0 ? 'start' : i === last && last > 0 ? 'end' : 'middle'
                 }
-                className="fill-ink-2 text-[13px]"
+                className="fill-ink-2 text-[14px]"
               >
                 {points[i]?.label}
               </text>

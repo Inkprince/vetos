@@ -145,13 +145,13 @@ export function Alert({
     <div
       role={tone === 'bad' ? 'alert' : 'status'}
       className={cn(
-        'flex items-start gap-3 rounded-card border border-current/25 p-4',
+        'flex flex-wrap items-start gap-3 rounded-card border border-current/25 p-4',
         TONES[tone],
         className,
       )}
     >
       <Icon aria-hidden className="mt-0.5 size-5 shrink-0" />
-      <div className="min-w-0 flex-1 text-ink">
+      <div className="min-w-40 flex-1 text-ink">
         {title && <p className="font-semibold">{title}</p>}
         {children && <div className="text-base">{children}</div>}
       </div>
@@ -181,12 +181,15 @@ export function EmptyState({
   children,
   action,
   icon,
+  heading: Tag = 'p',
   className,
 }: {
   title: string;
   children?: ReactNode;
   action?: ReactNode;
   icon?: ReactNode;
+  /** Use h1 when this is the whole page. */
+  heading?: 'p' | 'h1' | 'h2';
   className?: string;
 }) {
   return (
@@ -196,7 +199,7 @@ export function EmptyState({
           {icon}
         </span>
       )}
-      <p className="text-lg font-semibold">{title}</p>
+      <Tag className="text-lg font-semibold">{title}</Tag>
       {children && <div className="max-w-md text-ink-2">{children}</div>}
       {action && <div className="mt-3">{action}</div>}
     </div>

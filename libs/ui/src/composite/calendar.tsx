@@ -292,6 +292,7 @@ function TimeGrid({
                 );
               })}
               {(byColumn.get(c.key) ?? []).map(({ item: e, lane, lanes }) => {
+                const box = position(e);
                 const movable = Boolean(onMove) && MOVABLE.includes(e.status);
                 return (
                   <button
@@ -309,7 +310,7 @@ function TimeGrid({
                     }}
                     onClick={() => onSelect(e.id)}
                     style={{
-                      ...position(e),
+                      ...box,
                       left: `calc(${(lane / lanes) * 100}% + 3px)`,
                       width: `calc(${100 / lanes}% - 6px)`,
                     }}
@@ -323,7 +324,10 @@ function TimeGrid({
                     <span className="block truncate font-semibold">
                       {formatTime(e.startTime, timezone)} {e.title}
                     </span>
-                    {e.subtitle && <span className="block truncate text-ink-2">{e.subtitle}</span>}
+                    {/* A half-hour block fits one line; the rest is in the details panel. */}
+                    {e.subtitle && box.height >= 44 && (
+                      <span className="block truncate text-ink-2">{e.subtitle}</span>
+                    )}
                     <span className="sr-only">, {titleCase(e.status)}</span>
                   </button>
                 );

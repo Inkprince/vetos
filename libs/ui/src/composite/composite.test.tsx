@@ -360,8 +360,8 @@ describe('charts', () => {
     ).toBeInTheDocument();
     expect(screen.getAllByRole('row', { hidden: true })).toHaveLength(4);
     const svg = container.querySelector('svg')!;
-    svg.getBoundingClientRect = () => ({ left: 0, width: 720 }) as DOMRect;
-    fireEvent.pointerMove(svg, { clientX: 380 });
+    svg.getBoundingClientRect = () => ({ left: 0, width: 560 }) as DOMRect;
+    fireEvent.pointerMove(svg, { clientX: 300 });
     expect(screen.getAllByText('$40').length).toBeGreaterThan(1);
     fireEvent.pointerLeave(svg);
     expect(container.querySelector('circle')).toBeNull();

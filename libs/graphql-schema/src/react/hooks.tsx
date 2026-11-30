@@ -1,7 +1,7 @@
 'use client';
 import type { TypedDocumentNode } from '@graphql-typed-document-node/core';
 import {
-  QueryClient,
+  type QueryClient,
   QueryClientProvider,
   type UseQueryResult,
   keepPreviousData,
@@ -11,6 +11,7 @@ import {
 } from '@tanstack/react-query';
 import { type ReactNode, createContext, useContext, useState } from 'react';
 import { GraphQLRequestError } from '../client';
+import { type AnyDocument, createQueryClient, gqlKey } from './query';
 
 export type Requester = <TData, TVariables>(
   document: TypedDocumentNode<TData, TVariables>,
@@ -18,29 +19,7 @@ export type Requester = <TData, TVariables>(
   signal?: AbortSignal,
 ) => Promise<TData>;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- variables are contravariant, so no concrete type accepts every document
-type AnyDocument<TData = any> = TypedDocumentNode<TData, any>;
-
 const RequesterContext = createContext<Requester | null>(null);
-
-/** Retrying cannot fix a rejected request; it can fix a dropped connection. */
-export const shouldRetry = (count: number, error: unknown): boolean =>
-  count < 2 &&
-  error instanceof GraphQLRequestError &&
-  ['NETWORK_ERROR', 'INTERNAL_ERROR'].includes(error.code);
-
-export const createQueryClient = (): QueryClient =>
-  new QueryClient({
-    defaultOptions: {
-      queries: {
-        staleTime: 30_000,
-        gcTime: 10 * 60_000,
-        retry: shouldRetry,
-        refetchOnWindowFocus: true,
-      },
-      mutations: { retry: false },
-    },
-  });
 
 export function GqlProvider({
   request,
@@ -64,15 +43,6 @@ export function useRequester(): Requester {
   if (!request) throw new Error('useRequester must be used inside GqlProvider');
   return request;
 }
-
-export function operationName(document: AnyDocument): string {
-  for (const d of document.definitions)
-    if (d.kind === 'OperationDefinition' && d.name) return d.name.value;
-  return 'anonymous';
-}
-
-export const gqlKey = (document: AnyDocument, variables?: unknown): readonly unknown[] =>
-  variables === undefined ? [operationName(document)] : [operationName(document), variables];
 
 export interface GqlQueryOptions {
   enabled?: boolean;

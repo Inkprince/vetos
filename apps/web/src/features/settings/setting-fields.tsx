@@ -57,7 +57,7 @@ export function SettingControl({
         checked={value === true}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        aria-label={f.label}
+        aria-label={`${f.label}: on`}
       />
     );
   const scale = f.kind === 'percent' ? 100 : 1;

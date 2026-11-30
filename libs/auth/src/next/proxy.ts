@@ -92,10 +92,6 @@ export function createAuthProxy(o: ProxyOptions) {
       login.searchParams.set('returnTo', `${path}${request.nextUrl.search}`);
       return finish(NextResponse.redirect(login));
     }
-    if (claims && !isApi && !o.isPublic(path) && !rolesFor(path, o).includes(claims.role)) {
-      return finish(NextResponse.rewrite(new URL('/forbidden', c.baseUrl), { status: 403 }));
-    }
-
     // Server components in this same request must see the new tokens, not the stale ones.
     const jar = new Map(request.cookies.getAll().map((k) => [k.name, k.value]));
     if (tokens) jar.set(names.access, tokens.accessToken);
@@ -110,7 +106,14 @@ export function createAuthProxy(o: ProxyOptions) {
     headers.set('cookie', [...jar].map(([k, v]) => `${k}=${v}`).join('; '));
     headers.set('x-nonce', nonce);
     headers.set('content-security-policy', csp);
-    const response = NextResponse.next({ request: { headers } });
+    const refused =
+      claims && !isApi && !o.isPublic(path) && !rolesFor(path, o).includes(claims.role);
+    const response = refused
+      ? NextResponse.rewrite(new URL('/forbidden', c.baseUrl), {
+          status: 403,
+          request: { headers },
+        })
+      : NextResponse.next({ request: { headers } });
     if (csrf !== existing) {
       response.cookies.set(
         names.csrf,
