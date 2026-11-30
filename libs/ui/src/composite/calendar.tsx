@@ -186,7 +186,7 @@ function TimeGrid({
 
   const drop = (e: DragEvent, column: ColumnSpec, minutes: number) => {
     e.preventDefault();
-    const event = events.find((x) => x.id === dragId);
+    const event = events.find((x) => x.id === (dragId ?? e.dataTransfer?.getData('text/plain')));
     setDragId(null);
     setTarget(null);
     if (!event || !onMove) return;
@@ -271,7 +271,6 @@ function TimeGrid({
                     onCreate && 'hover:bg-surface-2',
                   ),
                   onDragOver: (e: DragEvent) => {
-                    if (!dragId) return;
                     e.preventDefault();
                     setTarget(key);
                   },
@@ -295,9 +294,11 @@ function TimeGrid({
                 const box = position(e);
                 const movable = Boolean(onMove) && MOVABLE.includes(e.status);
                 return (
-                  <button
+                  // Not a <button>: Firefox cannot drag one.
+                  <div
                     key={e.id}
-                    type="button"
+                    role="button"
+                    tabIndex={0}
                     draggable={movable}
                     onDragStart={(ev) => {
                       ev.dataTransfer.effectAllowed = 'move';
@@ -309,6 +310,11 @@ function TimeGrid({
                       setTarget(null);
                     }}
                     onClick={() => onSelect(e.id)}
+                    onKeyDown={(ev) => {
+                      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+                      ev.preventDefault();
+                      onSelect(e.id);
+                    }}
                     style={{
                       ...box,
                       left: `calc(${(lane / lanes) * 100}% + 3px)`,
@@ -329,7 +335,7 @@ function TimeGrid({
                       <span className="block truncate text-ink-2">{e.subtitle}</span>
                     )}
                     <span className="sr-only">, {titleCase(e.status)}</span>
-                  </button>
+                  </div>
                 );
               })}
             </div>

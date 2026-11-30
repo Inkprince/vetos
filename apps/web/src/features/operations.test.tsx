@@ -696,7 +696,7 @@ describe('price list', () => {
       mockOperation(SaveServiceItemDocument, saved),
     );
     renderScreen(<PricesScreen />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Change Nail trim' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Set own price, Nail trim' }));
     const dialog = screen.getByRole('dialog', { name: 'Nail trim' });
     expect(within(dialog).getByLabelText('Code')).toHaveAttribute('readonly');
     await userEvent.clear(within(dialog).getByLabelText('Price before GST'));

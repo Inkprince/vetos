@@ -246,6 +246,10 @@ describe('Calendar', () => {
     expect(screen.queryByText(/Other/)).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: /9:00.*Biscuit.*Scheduled/ }));
     expect(onSelect).toHaveBeenCalledWith('Biscuit');
+    onSelect.mockClear();
+    screen.getByRole('button', { name: /Biscuit/ }).focus();
+    await userEvent.keyboard('x{Enter} ');
+    expect(onSelect).toHaveBeenCalledTimes(2);
   });
 
   it('books a free slot in clinic time', async () => {

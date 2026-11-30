@@ -99,7 +99,7 @@ export function PricesScreen() {
                   <Button
                     size="sm"
                     variant="secondary"
-                    aria-label={`Change ${s.name}`}
+                    aria-label={`${s.tenantId ? 'Edit' : 'Set own price'}, ${s.name}`}
                     onClick={() => setEditing(s)}
                   >
                     {s.tenantId ? 'Edit' : 'Set own price'}
