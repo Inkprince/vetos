@@ -67,7 +67,7 @@ export default tseslint.config(
     rules: { 'no-console': 'off' },
   },
   {
-    files: ['**/*.{test,spec}.{ts,tsx}', '**/test/**', 'e2e/**'],
+    files: ['**/*.{test,spec}.{ts,tsx}', '**/test/**', 'e2e/**', '**/*.config.ts'],
     rules: { '@typescript-eslint/no-explicit-any': 'off', '@nx/enforce-module-boundaries': 'off' },
   },
   prettier,
