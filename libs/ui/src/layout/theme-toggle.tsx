@@ -8,13 +8,7 @@ import { THEME_KEY as KEY } from './theme-script';
 export type Theme = 'light' | 'dark';
 type Choice = Theme | 'system';
 
-const opposite = (t: Theme): Theme => (t === 'dark' ? 'light' : 'dark');
-
-/** The first click always changes something: away from the device's theme, back to it, then follow the device. */
-const nextChoice = (choice: Choice, device: Theme): Choice => {
-  if (choice === 'system') return opposite(device);
-  return choice === device ? 'system' : device;
-};
+const NEXT: Record<Choice, Choice> = { light: 'dark', dark: 'system', system: 'light' };
 const LABEL: Record<Choice, string> = {
   light: 'Light mode',
   dark: 'Dark mode',
@@ -33,32 +27,26 @@ const paint = (choice: Choice) => {
 const read = (): Choice => {
   try {
     const stored = localStorage.getItem(KEY);
-    return stored === 'light' || stored === 'dark' ? stored : 'system';
+    return stored === 'dark' || stored === 'system' ? stored : 'light';
   } catch {
-    return 'system';
+    return 'light';
   }
 };
 
-/** Dark, light, or whatever the device uses. The page repaints in a circle grown from the button. */
+/** Light unless the person chooses dark, or to match the device. The page repaints in a circle grown from the button. */
 export function ThemeToggle({ className }: { className?: string }) {
-  const [choice, setChoice] = useState<Choice>('system');
-  const [device, setDevice] = useState<Theme>('light');
+  const [choice, setChoice] = useState<Choice>('light');
   const button = useRef<HTMLSpanElement>(null);
+  useEffect(() => setChoice(read()), []);
   useEffect(() => {
-    setChoice(read());
-    setDevice(deviceTheme());
-  }, []);
-  useEffect(() => {
+    if (choice !== 'system') return;
     const query = window.matchMedia(DARK);
-    const follow = () => {
-      setDevice(deviceTheme());
-      if (choice === 'system') paint('system');
-    };
+    const follow = () => paint('system');
     query.addEventListener('change', follow);
     return () => query.removeEventListener('change', follow);
   }, [choice]);
 
-  const next = nextChoice(choice, device);
+  const next = NEXT[choice];
   const Icon = ICON[next];
 
   const choose = () => {
@@ -68,8 +56,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       flushSync(() => setChoice(next));
     };
     try {
-      if (next === 'system') localStorage.removeItem(KEY);
-      else localStorage.setItem(KEY, next);
+      localStorage.setItem(KEY, next);
     } catch {
       // Private browsing: the choice lasts for this page only.
     }

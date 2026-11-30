@@ -240,24 +240,35 @@ describe('theme', () => {
   });
   const theme = () => document.documentElement.dataset['theme'];
 
-  it('goes dark, then light, then follows the device, and remembers', async () => {
+  it('goes dark, then follows the device, then light, and remembers', async () => {
     render(<ThemeToggle />);
     await userEvent.click(screen.getByRole('button', { name: 'Dark mode' }));
     expect([theme(), store.get('vetos-theme')]).toEqual(['dark', 'dark']);
-    await userEvent.click(screen.getByRole('button', { name: 'Light mode' }));
-    expect([theme(), store.get('vetos-theme')]).toEqual(['light', 'light']);
     await userEvent.click(screen.getByRole('button', { name: 'Match device' }));
-    expect(store.has('vetos-theme')).toBe(false);
+    expect([theme(), store.get('vetos-theme')]).toEqual(['light', 'system']);
     deviceDark = true;
     act(() => changed());
     expect(theme()).toBe('dark');
-    expect(screen.getByRole('button', { name: 'Light mode' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Light mode' }));
+    expect([theme(), store.get('vetos-theme')]).toEqual(['light', 'light']);
   });
 
-  it('applies the stored choice before paint', () => {
-    store.set('vetos-theme', 'dark');
-    new Function(themeScript)();
-    expect(theme()).toBe('dark');
+  it('is light before paint unless the person chose otherwise', () => {
+    const before = (stored?: string) => {
+      store.clear();
+      if (stored) store.set('vetos-theme', stored);
+      new Function(themeScript)();
+      return theme();
+    };
+    deviceDark = true;
+    expect([before(), before('light'), before('dark'), before('system')]).toEqual([
+      'light',
+      'light',
+      'dark',
+      'dark',
+    ]);
+    deviceDark = false;
+    expect(before('system')).toBe('light');
   });
 
   it('grows the new theme from the button, unless motion is reduced', async () => {
@@ -274,7 +285,7 @@ describe('theme', () => {
     expect(animate).toHaveBeenCalledOnce();
     expect(document.documentElement).not.toHaveClass('theme-reveal');
     reduced = true;
-    await userEvent.click(screen.getByRole('button', { name: 'Light mode' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Match device' }));
     expect(theme()).toBe('light');
     expect(start).toHaveBeenCalledOnce();
   });

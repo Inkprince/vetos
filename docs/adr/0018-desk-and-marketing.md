@@ -20,7 +20,7 @@ portfolio has the energy a public page needs.
 | Command-K for pages and records            | The same, for patients, invoices and pages                                         |
 | Folded, remembered navigation groups       | Settings starts folded                                                             |
 | The next deadline pinned in the sidebar    | The next visit, the vet's own when a vet is signed in                              |
-| A three-way theme switch                   | Dark, light, or match the device                                                   |
+| A three-way theme switch                   | Light by default, dark, or match the device                                        |
 
 The Law Review track is vertical with an explanation per stage, because editors visit now and then. Clinic staff look all day, so ours is
 one compact row.

@@ -91,7 +91,15 @@ const PORTAL_PAGES = [
 
 for (const theme of ['light', 'dark'] as const) {
   test.describe(`accessibility, ${theme}`, () => {
-    test.use({ colorScheme: theme });
+    // Light is the default whatever the device uses, so dark has to be chosen.
+    test.use({ colorScheme: 'dark' });
+    test.beforeEach(async ({ page }) => {
+      if (theme === 'dark')
+        await page.addInitScript(() => localStorage.setItem('vetos-theme', 'dark'));
+    });
+    test.afterEach(async ({ page }) => {
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    });
     test('clinic dashboard', async ({ page }) => {
       test.setTimeout(180_000);
       await signIn(page, WEB, 'Sarah Lindqvist');
