@@ -1,0 +1,42 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "graphql-schema",
+  "sourceRoot": "libs/graphql-schema/src",
+  "projectType": "library",
+  "tags": [
+    "type:lib",
+    "platform:shared"
+  ],
+  "targets": {
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint libs/graphql-schema --max-warnings=0"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit -p libs/graphql-schema/tsconfig.json"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run --config libs/graphql-schema/vitest.config.ts"
+      }
+    },
+    "codegen": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "graphql-codegen --config libs/graphql-schema/codegen.ts"
+      }
+    },
+    "schema-check": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsx libs/graphql-schema/src/schema-diff.ts"
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "dev-idp",
+  "sourceRoot": "infra/docker/dev-idp",
+  "projectType": "application",
+  "tags": [
+    "type:app",
+    "platform:node"
+  ],
+  "targets": {
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint infra/docker/dev-idp --max-warnings=0"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node --check infra/docker/dev-idp/server.mjs"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run --config infra/docker/dev-idp/vitest.config.ts"
+      }
+    },
+    "serve": {
+      "executor": "nx:run-commands",
+      "continuous": true,
+      "options": {
+        "command": "node --env-file-if-exists=.env.local infra/docker/dev-idp/server.mjs"
+      }
+    }
+  }
+}

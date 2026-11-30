@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2023"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true,
+    "paths": {
+      "@vetos/utils": ["./libs/utils/src/index.ts"],
+      "@vetos/utils/server": ["./libs/utils/src/server/index.ts"],
+      "@vetos/validators": ["./libs/validators/src/index.ts"],
+      "@vetos/db": ["./libs/db/src/index.ts"],
+      "@vetos/auth": ["./libs/auth/src/index.ts"],
+      "@vetos/auth/nest": ["./libs/auth/src/nest/index.ts"],
+      "@vetos/auth/next": ["./libs/auth/src/next/index.ts"],
+      "@vetos/auth/react": ["./libs/auth/src/react/index.ts"],
+      "@vetos/jobs": ["./libs/jobs/src/index.ts"],
+      "@vetos/graphql-schema": ["./libs/graphql-schema/src/index.ts"],
+      "@vetos/graphql-schema/testing": ["./libs/graphql-schema/src/testing/index.ts"],
+      "@vetos/ui": ["./libs/ui/src/index.ts"]
+    }
+  },
+  "exclude": ["node_modules", "dist", ".next"]
+}

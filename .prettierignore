@@ -1,0 +1,7 @@
+dist
+.next
+coverage
+.nx
+package-lock.json
+libs/graphql-schema/src/generated
+libs/graphql-schema/schema.graphql
