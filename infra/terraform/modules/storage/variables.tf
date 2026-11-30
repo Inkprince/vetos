@@ -1,0 +1,10 @@
+variable "name" { type = string }
+variable "resource_group_name" { type = string }
+variable "location" { type = string }
+variable "replication" { type = string }
+variable "allowed_origins" { type = list(string) }
+variable "app_principal_id" { type = string }
+variable "private_link_subnet_id" { type = string }
+variable "blob_dns_zone_id" { type = string }
+variable "log_analytics_workspace_id" { type = string }
+variable "tags" { type = map(string) }

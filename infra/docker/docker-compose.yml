@@ -1,0 +1,29 @@
+# Local services. The apps themselves run with `npm run dev`.
+name: vetos
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: vetos
+    ports: ['5432:5432']
+    volumes: ['postgres:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d vetos']
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--maxmemory-policy', 'noeviction']
+    ports: ['6379:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      retries: 10
+  clamav:
+    # Optional: docker compose --profile scan up -d, then SCANNER_PROVIDER=clamav
+    profiles: ['scan']
+    image: clamav/clamav:1.4
+    ports: ['3310:3310']
+volumes:
+  postgres:

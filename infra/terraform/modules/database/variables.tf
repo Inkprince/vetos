@@ -1,0 +1,17 @@
+variable "name" { type = string }
+variable "resource_group_name" { type = string }
+variable "location" { type = string }
+variable "subnet_id" { type = string }
+variable "private_dns_zone_id" { type = string }
+variable "endpoint_subnet_id" { type = string }
+variable "redis_dns_zone_id" { type = string }
+variable "sku_name" { type = string }
+variable "storage_mb" { type = number }
+variable "high_availability" { type = bool }
+variable "backup_retention_days" { type = number }
+variable "geo_redundant_backup_enabled" { type = bool }
+variable "redis_sku" { type = string }
+variable "redis_capacity" { type = number }
+variable "password_version" { type = number }
+variable "log_analytics_workspace_id" { type = string }
+variable "tags" { type = map(string) }
