@@ -4,6 +4,27 @@ import { seed } from './seeder';
 
 if (existsSync('.env.local')) process.loadEnvFile('.env.local');
 
+/** In Azure the migration container reads its secrets itself, so none pass through the pipeline. */
+async function loadKeyVaultSecrets(vault: string): Promise<void> {
+  const { DefaultAzureCredential } = await import('@azure/identity');
+  const { token } = await new DefaultAzureCredential().getToken('https://vault.azure.net/.default');
+  const wanted = {
+    MIGRATION_DATABASE_URL: 'migration-database-url',
+    DATABASE_URL: 'database-url',
+    PRIVILEGED_DATABASE_URL: 'privileged-database-url',
+    FIELD_ENCRYPTION_KEY: 'field-encryption-key',
+  };
+  for (const [name, secret] of Object.entries(wanted)) {
+    const response = await fetch(`${vault}/secrets/${secret}?api-version=7.4`, {
+      headers: { authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) throw new Error(`Key Vault refused ${secret}: ${response.status}`);
+    process.env[name] = ((await response.json()) as { value: string }).value;
+  }
+}
+const vault = process.env['KEY_VAULT_URL'];
+if (vault) await loadKeyVaultSecrets(vault.replace(/\/$/, ''));
+
 function env(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`${name} is not set. Copy .env.example to .env.local first.`);

@@ -1,0 +1,14 @@
+**/node_modules
+**/.next
+**/dist
+.git
+.nx
+.data
+coverage
+test-results
+playwright-report
+.env*
+!.env.example
+docs
+e2e
+infra/terraform

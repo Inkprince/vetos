@@ -29,8 +29,6 @@ export interface DatabaseOptions {
   appUrl: string;
   privilegedUrl: string;
   max?: number;
-  /** Resolves a password per new connection, e.g. a managed identity token. */
-  password?: () => Promise<string>;
   ssl?: boolean;
   onQuery?: (event: QueryEvent) => void;
 }
@@ -54,7 +52,6 @@ export class Database {
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 5_000,
       statement_timeout: 15_000,
-      ...(options.password ? { password: options.password } : {}),
       ...(options.ssl ? { ssl: { rejectUnauthorized: true } } : {}),
     };
     this.appPool = new pg.Pool({ ...shared, connectionString: options.appUrl });

@@ -1,0 +1,46 @@
+name: Rollback
+
+# Two ways back, both within five minutes. Swap is instant and returns to the previous release.
+# A tag redeploys any earlier image through the normal procedure.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        required: true
+        type: choice
+        options: [staging, production]
+      tag:
+        description: Image tag to redeploy. Leave empty to swap back to the previous release.
+        required: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  swap:
+    if: inputs.tag == ''
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 5
+    steps:
+      - uses: azure/login@a65d910e8af852a8061c627c456678983e180302 # v2.2.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - run: |
+          for app in portal web worker api; do
+            az webapp deployment slot swap -g "vetos-${{ inputs.environment }}-rg" \
+              -n "vetos-${{ inputs.environment }}-$app" --slot next --target-slot production
+          done
+          curl -fsS --retry 10 --retry-delay 3 --retry-all-errors \
+            "https://vetos-${{ inputs.environment }}-api.azurewebsites.net/health/ready"
+
+  redeploy:
+    if: inputs.tag != ''
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: ${{ inputs.environment }}
+      tag: ${{ inputs.tag }}
+    secrets: inherit

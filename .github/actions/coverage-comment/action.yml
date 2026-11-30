@@ -1,0 +1,21 @@
+name: Coverage comment
+description: Posts one coverage summary per pull request and updates it in place
+runs:
+  using: composite
+  steps:
+    - uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
+      with:
+        script: |
+          const fs = require('fs');
+          const file = 'coverage/coverage-summary.json';
+          if (!fs.existsSync(file)) return;
+          const { total } = JSON.parse(fs.readFileSync(file, 'utf8'));
+          const marker = '<!-- vetos-coverage -->';
+          const rows = ['lines', 'statements', 'functions', 'branches']
+            .map((k) => `| ${k} | ${total[k].pct}% | ${total[k].covered} / ${total[k].total} |`);
+          const body = [marker, '### Coverage', '| | Covered | Count |', '| --- | --- | --- |', ...rows].join('\n');
+          const issue = { ...context.repo, issue_number: context.issue.number };
+          const { data } = await github.rest.issues.listComments(issue);
+          const mine = data.find((c) => c.body.startsWith(marker));
+          if (mine) await github.rest.issues.updateComment({ ...context.repo, comment_id: mine.id, body });
+          else await github.rest.issues.createComment({ ...issue, body });

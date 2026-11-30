@@ -1,0 +1,117 @@
+name: Deploy
+
+# One procedure for every environment: migrate, deploy to the idle slot, check it, swap, smoke test.
+on:
+  workflow_call:
+    inputs:
+      environment: { required: true, type: string }
+      tag: { required: true, type: string }
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Where to deploy
+        required: true
+        type: choice
+        options: [staging, production]
+      tag:
+        description: Image tag
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: ${{ inputs.environment }}, ${{ inputs.tag }}
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 40
+    env:
+      PREFIX: vetos-${{ inputs.environment }}
+      GROUP: vetos-${{ inputs.environment }}-rg
+      REGISTRY: ${{ vars.ACR_NAME }}.azurecr.io
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: azure/login@a65d910e8af852a8061c627c456678983e180302 # v2.2.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Promote images from staging
+        if: inputs.environment == 'production'
+        run: |
+          for image in api web portal; do
+            az acr import --name "${{ vars.ACR_NAME }}" --force \
+              --source "${{ vars.STAGING_ACR_NAME }}.azurecr.io/vetos-$image:$TAG" --image "vetos-$image:$TAG"
+          done
+
+      - name: Migrate the database
+        # Runs inside the virtual network, and reads its own secrets with the managed identity.
+        run: |
+          name="migrate-$TAG-${{ github.run_attempt }}"
+          az container create --resource-group "$GROUP" --name "$name" \
+            --image "$REGISTRY/vetos-api:$TAG" \
+            --acr-identity "${{ vars.APP_IDENTITY_ID }}" --assign-identity "${{ vars.APP_IDENTITY_ID }}" \
+            --subnet "${{ vars.JOBS_SUBNET_ID }}" --restart-policy Never --os-type Linux --cpu 1 --memory 1 \
+            --environment-variables KEY_VAULT_URL="${{ vars.KEY_VAULT_URI }}" AZURE_CLIENT_ID="${{ vars.APP_IDENTITY_CLIENT_ID }}" \
+            --command-line "sh -c 'node apps/api/dist/cli.js bootstrap && node apps/api/dist/cli.js migrate'"
+          for _ in $(seq 60); do
+            state=$(az container show -g "$GROUP" -n "$name" --query "containers[0].instanceView.currentState.state" -o tsv)
+            [ "$state" = Terminated ] && break
+            sleep 5
+          done
+          az container logs -g "$GROUP" -n "$name"
+          code=$(az container show -g "$GROUP" -n "$name" --query "containers[0].instanceView.currentState.exitCode" -o tsv)
+          az container delete -g "$GROUP" -n "$name" --yes >/dev/null
+          test "$code" = 0
+
+      - name: Deploy to the idle slot
+        run: |
+          declare -A image=([api]=api [worker]=api [web]=web [portal]=portal)
+          for app in api worker web portal; do
+            az webapp config container set -g "$GROUP" -n "$PREFIX-$app" --slot next \
+              --container-image-name "$REGISTRY/vetos-${image[$app]}:$TAG" --output none
+            az webapp config appsettings set -g "$GROUP" -n "$PREFIX-$app" --slot next \
+              --settings DEPLOYED_AT="$(date -u +%FT%TZ)" --output none
+            az webapp restart -g "$GROUP" -n "$PREFIX-$app" --slot next
+          done
+
+      - name: Check the idle slot
+        run: |
+          check() { curl -fsS --retry 30 --retry-delay 10 --retry-all-errors -o /dev/null "$1" && echo "ok $1"; }
+          check "https://$PREFIX-api-next.azurewebsites.net/health/ready"
+          check "https://$PREFIX-web-next.azurewebsites.net/login"
+          check "https://$PREFIX-portal-next.azurewebsites.net/login"
+          check "https://$PREFIX-worker-next.azurewebsites.net/"
+
+      - name: Swap
+        # The API goes first: it supports the previous clients, not the other way round.
+        run: |
+          for app in api worker web portal; do
+            az webapp deployment slot swap -g "$GROUP" -n "$PREFIX-$app" --slot next --target-slot production
+          done
+
+      - name: Smoke test
+        id: smoke
+        run: |
+          api="https://$PREFIX-api.azurewebsites.net"
+          curl -fsS --retry 10 --retry-delay 5 --retry-all-errors "$api/health/ready" | tee ready.json
+          jq -e --arg tag "$TAG" '.ready and .version == $tag' ready.json
+          curl -fsS "$api/health" | jq -e '.status != "down"'
+          curl -fsS -o /dev/null "https://$PREFIX-web.azurewebsites.net/login"
+          curl -fsS -o /dev/null "https://$PREFIX-portal.azurewebsites.net/login"
+          curl -fsS -X POST "$api/graphql" -H 'content-type: application/json' \
+            -d '{"query":"{ patients { totalCount } }"}' | jq -e '.errors[0].extensions.code == "UNAUTHENTICATED"'
+
+      - name: Swap back
+        if: failure() && steps.smoke.outcome == 'failure'
+        run: |
+          for app in portal web worker api; do
+            az webapp deployment slot swap -g "$GROUP" -n "$PREFIX-$app" --slot next --target-slot production
+          done

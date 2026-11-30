@@ -52,8 +52,6 @@ const required = (value: string | undefined, name: string): string => {
   return value;
 };
 
-const postgresScope = 'https://ossrdbms-aad.database.windows.net/.default';
-
 @Injectable()
 class Shutdown implements OnApplicationShutdown {
   constructor(
@@ -88,9 +86,6 @@ export class InfrastructureModule {
             privilegedUrl: config.PRIVILEGED_DATABASE_URL,
             max: config.DATABASE_POOL_MAX,
             ssl: config.NODE_ENV === 'production',
-            ...(config.DATABASE_AUTH === 'managed_identity'
-              ? { password: async () => (await credential.getToken(postgresScope)).token }
-              : {}),
           }),
       },
       {

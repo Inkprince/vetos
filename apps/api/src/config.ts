@@ -14,7 +14,6 @@ const schema = z
     DATABASE_URL: z.string(),
     PRIVILEGED_DATABASE_URL: z.string(),
     DATABASE_POOL_MAX: z.coerce.number().default(10),
-    DATABASE_AUTH: z.enum(['password', 'managed_identity']).default('password'),
     REDIS_URL: z.string(),
     /** Keeps environments that share one Redis apart. */
     REDIS_KEY_PREFIX: z.string().default('vetos:'),
