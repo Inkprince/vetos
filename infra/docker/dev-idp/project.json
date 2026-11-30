@@ -14,7 +14,7 @@
     "typecheck": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "node --check infra/docker/dev-idp/server.mjs"
+        "command": "node --check infra/docker/dev-idp/server.mjs && node --check infra/docker/dev-idp/idp.mjs"
       }
     },
     "test": {

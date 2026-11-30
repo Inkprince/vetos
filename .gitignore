@@ -18,3 +18,7 @@ test-results/
 *.tfplan
 crash.log
 next-env.d.ts
+# Copied beside the API bundle where it is deployed.
+apps/api/migrations/
+apps/api/seed/
+.vercel

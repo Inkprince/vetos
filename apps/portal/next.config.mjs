@@ -7,7 +7,8 @@ if (existsSync(env)) process.loadEnvFile(env);
 
 /** @type {import('next').NextConfig} */
 export default {
-  output: 'standalone',
+  // Vercel packages the build itself; the container image needs the standalone server.
+  ...(process.env.VERCEL ? {} : { output: 'standalone' }),
   outputFileTracingRoot: root,
   turbopack: { root },
   poweredByHeader: false,

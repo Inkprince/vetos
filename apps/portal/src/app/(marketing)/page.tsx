@@ -80,7 +80,7 @@ const CLINIC_ART = [DogFace, CatFace, Fish, Bone];
 export default async function HomePage() {
   const session = await getSession();
   if (session?.claims.role === 'pet_owner') redirect('/home');
-  const clinics = await serverRequest(PublicClinicsDocument, {})
+  const clinics = await serverRequest(PublicClinicsDocument, {}, AbortSignal.timeout(5_000))
     .then((d) => d.publicClinics)
     .catch(() => []);
   return (

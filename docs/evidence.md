@@ -7,9 +7,9 @@ They show the shape of the system. They are not Azure figures. The latency figur
 
 | Suite                                                                    | Result                                                    |
 | ------------------------------------------------------------------------ | --------------------------------------------------------- |
-| Unit, component, integration and API (Vitest, real PostgreSQL and Redis) | 593 passed                                                |
+| Unit, component, integration and API (Vitest, real PostgreSQL and Redis) | 600 passed                                                |
 | End-to-end, accessibility, responsive (Playwright, Chromium)             | 22 passed                                                 |
-| Line coverage                                                            | 95.2% (statements 94.5%, branches 85.9%, functions 92.0%) |
+| Line coverage                                                            | 95.1% (statements 94.3%, branches 85.8%, functions 91.9%) |
 | `npm audit`                                                              | 0 vulnerabilities                                         |
 | `terraform validate`, `actionlint`                                       | clean                                                     |
 

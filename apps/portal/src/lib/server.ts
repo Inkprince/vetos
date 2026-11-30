@@ -19,10 +19,12 @@ export const getSession = cache(async (): Promise<ServerSession | null> =>
 export async function serverRequest<TData, TVariables>(
   document: TypedDocumentNode<TData, TVariables>,
   variables: TVariables,
+  signal?: AbortSignal,
 ): Promise<TData> {
   const config = loadWebAuthConfig('portal');
   return request(document, variables, {
     url: `${config.apiUrl}/graphql`,
+    ...(signal ? { signal } : {}),
     headers: {
       ...serverHeaders(await getSession()),
       'user-agent': (await headers()).get('user-agent') ?? 'VetOS web',

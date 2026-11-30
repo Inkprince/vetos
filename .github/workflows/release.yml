@@ -18,7 +18,10 @@ permissions:
 jobs:
   images:
     name: Build and push images
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    # Set the variable once Azure exists (infra/terraform/README.md). Until then there is nowhere to release to.
+    if: >-
+      vars.AZURE_DEPLOY == 'true' && github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
     runs-on: ubuntu-24.04
     environment: staging
     outputs:

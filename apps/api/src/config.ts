@@ -48,6 +48,10 @@ const schema = z
     IDENTITY_PROVIDER: z.enum(['none', 'auth0']).default('none'),
     AUTH0_MANAGEMENT_CLIENT_ID: optional,
     AUTH0_MANAGEMENT_CLIENT_SECRET: optional,
+    /** A public demonstration over made-up data: local adapters, a sign-in anyone can use, wiped at each start. */
+    DEMO_MODE: z.enum(['true', 'false']).default('false'),
+    /** Read only in demo mode, where the API rebuilds its own database. */
+    MIGRATION_DATABASE_URL: optional,
     RUN_WORKER_IN_API: z.enum(['true', 'false']).default('true'),
   })
   .superRefine((c, ctx) => {
@@ -76,6 +80,41 @@ const schema = z
       'AUTH0_MANAGEMENT_CLIENT_ID',
       'AUTH0_MANAGEMENT_CLIENT_SECRET',
     ]);
+    if (c.DEMO_MODE === 'true') {
+      // Strangers can sign in as anyone, so nothing may reach a real person, card or customer record.
+      const real: [keyof typeof c, string][] = [
+        ['EMAIL_PROVIDER', 'log'],
+        ['SMS_PROVIDER', 'log'],
+        ['PAYMENTS_PROVIDER', 'fake'],
+        ['CRM_PROVIDER', 'none'],
+        ['IDENTITY_PROVIDER', 'none'],
+        ['STORAGE_PROVIDER', 'local'],
+      ];
+      for (const [key, only] of real) {
+        if (c[key] !== only)
+          ctx.addIssue({ code: 'custom', path: [key], message: `Must be "${only}" in demo mode` });
+      }
+      // Demo mode wipes the database, so it must be one that was named for it.
+      for (const key of [
+        'MIGRATION_DATABASE_URL',
+        'DATABASE_URL',
+        'PRIVILEGED_DATABASE_URL',
+      ] as const) {
+        if (!URL.parse(c[key] ?? '')?.pathname.endsWith('_demo'))
+          ctx.addIssue({
+            code: 'custom',
+            path: [key],
+            message: 'Must name a database ending in "_demo" in demo mode',
+          });
+      }
+      if (c.OIDC_ISSUER !== `${c.API_PUBLIC_URL}/idp`)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['OIDC_ISSUER'],
+          message: 'Must be API_PUBLIC_URL followed by /idp in demo mode',
+        });
+    }
+    const local = c.DEMO_MODE === 'true' && URL.parse(c.OIDC_ISSUER)?.hostname === 'localhost';
     if (c.NODE_ENV === 'production') {
       const unsafe: [keyof typeof c, string][] = [
         ['PAYMENTS_PROVIDER', 'fake'],
@@ -84,7 +123,7 @@ const schema = z
         ['EMAIL_PROVIDER', 'log'],
         ['SMS_PROVIDER', 'log'],
       ];
-      for (const [key, value] of unsafe) {
+      for (const [key, value] of c.DEMO_MODE === 'true' ? [] : unsafe) {
         if (c[key] === value)
           ctx.addIssue({
             code: 'custom',
@@ -92,7 +131,7 @@ const schema = z
             message: `"${value}" is a development adapter`,
           });
       }
-      if (!c.OIDC_ISSUER.startsWith('https://')) {
+      if (!c.OIDC_ISSUER.startsWith('https://') && !local) {
         ctx.addIssue({
           code: 'custom',
           path: ['OIDC_ISSUER'],

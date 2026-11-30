@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   Button,
   CommandMenu,
+  DemoNotice,
   ConfirmDialog,
   Modal,
   PageHeader,
@@ -286,6 +287,35 @@ describe('theme', () => {
     render(<ThemeToggle />);
     await userEvent.click(screen.getByRole('button', { name: 'Dark mode' }));
     expect(theme()).toBe('dark');
+  });
+});
+
+describe('DemoNotice', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+  it('wakes a sleeping host, says so, and tells the page when it is up', async () => {
+    vi.useFakeTimers();
+    const awake = vi.fn();
+    const answers = [Promise.reject(new Error('asleep')), Promise.resolve({ ok: false })];
+    vi.stubGlobal('fetch', () => answers.shift() ?? Promise.resolve({ ok: true }));
+    render(<DemoNotice healthUrl="http://api.test/health" onAwake={awake} />);
+    expect(screen.getByText(/made-up data/)).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(1_600));
+    expect(screen.getByRole('status')).toHaveTextContent('starting');
+    await act(() => vi.advanceTimersByTimeAsync(6_000));
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    expect(awake).toHaveBeenCalledOnce();
+  });
+  it('stays quiet when the host is already up', async () => {
+    const awake = vi.fn();
+    vi.stubGlobal('fetch', () => Promise.resolve({ ok: true }));
+    const { unmount } = render(<DemoNotice healthUrl="x" onAwake={awake} />);
+    await act(async () => undefined);
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    expect(awake).not.toHaveBeenCalled();
+    unmount();
   });
 });
 

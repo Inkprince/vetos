@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { createIdp } from './server.mjs';
+import { createIdp } from './idp.mjs';
 
 const NS = 'https://vetos.app/';
 let server;

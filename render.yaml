@@ -1,0 +1,41 @@
+# The public demonstration's API, worker and sign-in (docs/demo.md). Production runs on Azure (infra/terraform).
+services:
+  - type: keyvalue
+    name: vetos-redis
+    plan: free
+    region: virginia
+    # BullMQ must never have its jobs evicted.
+    maxmemoryPolicy: noeviction
+    # No address outside Render may connect.
+    ipAllowList: []
+
+  - type: web
+    name: vetos-api
+    runtime: node
+    plan: free
+    region: virginia
+    branch: main
+    autoDeployTrigger: checksPass
+    buildCommand: npm ci --include=dev && node apps/api/build.mjs && cp -r libs/db/migrations libs/db/seed apps/api/
+    startCommand: node --enable-source-maps apps/api/dist/main.js
+    healthCheckPath: /health/ready
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: NODE_VERSION, value: 22.23.4 }
+      - { key: DEMO_MODE, value: 'true' }
+      - { key: PAYMENTS_PROVIDER, value: fake }
+      - { key: DATABASE_POOL_MAX, value: '5' }
+      - { key: OIDC_AUDIENCE, value: https://api.vetos.demo }
+      - { key: OIDC_CLAIM_NAMESPACE, value: https://vetos.app/ }
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: vetos-redis, property: connectionString }
+      - { key: FILE_SIGNING_SECRET, generateValue: true }
+      # 32 random bytes in base64: openssl rand -base64 32
+      - { key: FIELD_ENCRYPTION_KEY, sync: false }
+      - { key: MIGRATION_DATABASE_URL, sync: false }
+      - { key: DATABASE_URL, sync: false }
+      - { key: PRIVILEGED_DATABASE_URL, sync: false }
+      - { key: API_PUBLIC_URL, sync: false }
+      - { key: OIDC_ISSUER, sync: false }
+      - { key: WEB_URL, sync: false }
+      - { key: PORTAL_URL, sync: false }

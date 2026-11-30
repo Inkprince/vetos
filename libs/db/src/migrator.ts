@@ -132,6 +132,8 @@ export async function bootstrap(
         `ALTER ROLE ${quoteIdent(user)} LOGIN INHERIT PASSWORD ${quoteLiteral(password)}`,
       );
       await client.query(`GRANT ${quoteIdent(memberOf)} TO ${quoteIdent(user)}`);
+      // A managed database's admin is not a superuser, so seeding as this role needs membership of it.
+      await client.query(`GRANT ${quoteIdent(memberOf)} TO CURRENT_USER`);
     }
   } finally {
     await client.end();
