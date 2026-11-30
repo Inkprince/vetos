@@ -32,8 +32,8 @@ const patientFields = {
   name: requiredText('Name', 80),
   species: z.enum(SPECIES, 'Choose a species.'),
   breed: optionalText(80),
-  sex: z.enum(['male', 'female', 'unknown']).default('unknown'),
-  desexed: z.boolean().default(false),
+  sex: z.enum(['male', 'female', 'unknown']),
+  desexed: z.boolean(),
   dob: isoDate
     .nullish()
     .or(z.literal('').transform(() => null))
@@ -50,13 +50,30 @@ const patientFields = {
     .transform((v) => v ?? null),
   microchip,
   colour: optionalText(60),
-  allergies: z.array(requiredText('Allergy', 80)).max(30, 'List up to 30 allergies.').default([]),
+  allergies: z.array(requiredText('Allergy', 80)).max(30, 'List up to 30 allergies.'),
 };
 
-export const createPatientSchema = z.object({ ownerId: uuid, ...patientFields });
+/**
+ * Defaults belong to creation only. `.partial()` keeps them, so an update schema built from fields
+ * with defaults would reset every field the caller left out, allergies included.
+ */
+const creationDefaults = {
+  sex: patientFields.sex.default('unknown'),
+  desexed: patientFields.desexed.default(false),
+  allergies: patientFields.allergies.default([]),
+};
+
+export const createPatientSchema = z.object({
+  ownerId: uuid,
+  ...patientFields,
+  ...creationDefaults,
+});
 export const updatePatientSchema = z.object(patientFields).partial();
 /** Pet owners describe their pet; clinical fields such as allergies stay with the clinic. */
-export const petProfileSchema = z.object(patientFields).omit({ allergies: true });
+export const petProfileSchema = z
+  .object({ ...patientFields, ...creationDefaults })
+  .omit({ allergies: true });
+export const updatePetProfileSchema = z.object(patientFields).omit({ allergies: true }).partial();
 
 export const ownerSchema = z.object({
   fullName: requiredText('Full name', 120),
@@ -362,6 +379,7 @@ export const reportRequestSchema = z
 export type CreatePatientInput = z.infer<typeof createPatientSchema>;
 export type UpdatePatientInput = z.infer<typeof updatePatientSchema>;
 export type PetProfileInput = z.infer<typeof petProfileSchema>;
+export type UpdatePetProfileInput = z.infer<typeof updatePetProfileSchema>;
 export type OwnerInput = z.infer<typeof ownerSchema>;
 export type TimeSlotInput = z.infer<typeof timeSlotSchema>;
 export type CreateAppointmentInput = z.infer<typeof createAppointmentSchema>;

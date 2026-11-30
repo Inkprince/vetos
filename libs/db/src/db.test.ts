@@ -317,6 +317,7 @@ describe('Database', () => {
     const unknown = pgError('23505', 'other');
     expect(mapPgError(unknown)).toBe(unknown);
     expect(mapPgError('plain')).toBe('plain');
+    expect(mapPgError(pgError('22P02'))).toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 
   it('keeps migrations in the documented directory', async () => {

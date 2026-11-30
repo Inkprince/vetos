@@ -3,10 +3,7 @@
   "name": "api",
   "sourceRoot": "apps/api/src",
   "projectType": "application",
-  "tags": [
-    "type:app",
-    "platform:node"
-  ],
+  "tags": ["type:app", "platform:node"],
   "targets": {
     "lint": {
       "executor": "nx:run-commands",
@@ -28,9 +25,7 @@
     },
     "build": {
       "executor": "nx:run-commands",
-      "outputs": [
-        "{projectRoot}/dist"
-      ],
+      "outputs": ["{projectRoot}/dist"],
       "options": {
         "command": "node apps/api/build.mjs"
       }

@@ -1,0 +1,16 @@
+export const CONFIG = Symbol('CONFIG');
+export const LOGGER = Symbol('LOGGER');
+export const DATABASE = Symbol('DATABASE');
+export const CIPHER = Symbol('CIPHER');
+export const REDIS = Symbol('REDIS');
+export const JOB_QUEUE = Symbol('JOB_QUEUE');
+export const QUEUE_STATS = Symbol('QUEUE_STATS');
+export const EMAIL = Symbol('EMAIL');
+export const SMS = Symbol('SMS');
+export const STORAGE = Symbol('STORAGE');
+export const SCANNER = Symbol('SCANNER');
+export const PAYMENTS = Symbol('PAYMENTS');
+export const CRM = Symbol('CRM');
+export const IDENTITY = Symbol('IDENTITY');
+export const TOKEN_VERIFIER = Symbol('TOKEN_VERIFIER');
+export const CLOCK = Symbol('CLOCK');

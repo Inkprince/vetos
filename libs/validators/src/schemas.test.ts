@@ -52,6 +52,14 @@ describe('patients', () => {
     expect(fieldsOf(v.createPatientSchema, { ...base, ...patch })).toContain(field),
   );
 
+  it('an update touches only the fields it was given', () => {
+    expect(v.updatePatientSchema.parse({ weightKg: 7 })).toEqual({ weightKg: 7 });
+    expect(v.updatePetProfileSchema.parse({ name: 'Pip' })).toEqual({ name: 'Pip' });
+    expect(v.updatePatientSchema.parse({})).toEqual({});
+    expect(v.updateTenantSchema.parse({ name: 'X' })).toEqual({ name: 'X' });
+    expect(v.clinicSettingsSchema.parse({ slotMinutes: 15 })).toEqual({ slotMinutes: 15 });
+  });
+
   it('strips allergies from a pet owner profile edit', () =>
     expect(v.petProfileSchema.parse({ ...base, allergies: ['x'] })).not.toHaveProperty(
       'allergies',

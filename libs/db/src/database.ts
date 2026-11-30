@@ -208,6 +208,10 @@ export function mapPgError(error: unknown): unknown {
   if (known && (code === '23505' || code === '23P01')) {
     return AppError.validation(known.message, known.field);
   }
+  // Malformed uuid or date text: the caller's mistake, not an outage.
+  if (code === '22P02' || code === '22007' || code === '22008') {
+    return AppError.validation('One of the values is not valid.');
+  }
   if (code === '23503') {
     return AppError.validation('That record no longer exists in this clinic.');
   }
