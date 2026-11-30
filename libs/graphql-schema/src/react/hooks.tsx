@@ -151,7 +151,7 @@ interface FormLike {
   setError: (
     field: never,
     error: { type: string; message: string },
-    options?: { shouldFocus?: boolean },
+    options?: { shouldFocus: boolean },
   ) => void;
 }
 
