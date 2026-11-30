@@ -3,10 +3,7 @@
   "name": "db",
   "sourceRoot": "libs/db/src",
   "projectType": "library",
-  "tags": [
-    "type:lib",
-    "platform:node"
-  ],
+  "tags": ["type:lib", "platform:node"],
   "targets": {
     "lint": {
       "executor": "nx:run-commands",

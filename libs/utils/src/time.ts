@@ -170,7 +170,8 @@ export function ageFromDob(dob: string, today: string): string {
 }
 
 export function formatDate(date: string | Date, timeZone = 'UTC', locale = 'en-AU'): string {
-  const d = typeof date === 'string' ? new Date(date.length === 10 ? `${date}T00:00:00Z` : date) : date;
+  const d =
+    typeof date === 'string' ? new Date(date.length === 10 ? `${date}T00:00:00Z` : date) : date;
   const zone = typeof date === 'string' && date.length === 10 ? 'UTC' : timeZone;
   return new Intl.DateTimeFormat(locale, {
     timeZone: zone,

@@ -3,10 +3,7 @@
   "name": "jobs",
   "sourceRoot": "libs/jobs/src",
   "projectType": "library",
-  "tags": [
-    "type:lib",
-    "platform:node"
-  ],
+  "tags": ["type:lib", "platform:node"],
   "targets": {
     "lint": {
       "executor": "nx:run-commands",

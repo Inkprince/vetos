@@ -3,10 +3,7 @@
   "name": "validators",
   "sourceRoot": "libs/validators/src",
   "projectType": "library",
-  "tags": [
-    "type:lib",
-    "platform:shared"
-  ],
+  "tags": ["type:lib", "platform:shared"],
   "targets": {
     "lint": {
       "executor": "nx:run-commands",

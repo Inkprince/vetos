@@ -3,10 +3,7 @@
   "name": "ui",
   "sourceRoot": "libs/ui/src",
   "projectType": "library",
-  "tags": [
-    "type:lib",
-    "platform:browser"
-  ],
+  "tags": ["type:lib", "platform:browser"],
   "targets": {
     "lint": {
       "executor": "nx:run-commands",

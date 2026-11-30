@@ -45,8 +45,12 @@ export class JsonLogger {
     );
   }
 
-  debug = (action: string, fields: Record<string, unknown> = {}) => this.emit('debug', action, fields);
-  info = (action: string, fields: Record<string, unknown> = {}) => this.emit('info', action, fields);
-  warn = (action: string, fields: Record<string, unknown> = {}) => this.emit('warn', action, fields);
-  error = (action: string, fields: Record<string, unknown> = {}) => this.emit('error', action, fields);
+  debug = (action: string, fields: Record<string, unknown> = {}) =>
+    this.emit('debug', action, fields);
+  info = (action: string, fields: Record<string, unknown> = {}) =>
+    this.emit('info', action, fields);
+  warn = (action: string, fields: Record<string, unknown> = {}) =>
+    this.emit('warn', action, fields);
+  error = (action: string, fields: Record<string, unknown> = {}) =>
+    this.emit('error', action, fields);
 }

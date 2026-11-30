@@ -61,7 +61,11 @@ describe('calendar arithmetic', () => {
   });
 
   it('enumerates and shifts dates', () => {
-    expect(eachDate('2026-02-27', '2026-03-01')).toEqual(['2026-02-27', '2026-02-28', '2026-03-01']);
+    expect(eachDate('2026-02-27', '2026-03-01')).toEqual([
+      '2026-02-27',
+      '2026-02-28',
+      '2026-03-01',
+    ]);
     expect(addDays('2026-01-01', -1)).toBe('2025-12-31');
   });
 

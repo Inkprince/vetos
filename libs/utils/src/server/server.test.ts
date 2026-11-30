@@ -104,7 +104,12 @@ describe('JsonLogger', () => {
 describe('CircuitBreaker', () => {
   it('opens after the threshold, then probes once and closes', async () => {
     let now = 0;
-    const cb = new CircuitBreaker({ name: 'sms', failureThreshold: 2, resetMs: 100, now: () => now });
+    const cb = new CircuitBreaker({
+      name: 'sms',
+      failureThreshold: 2,
+      resetMs: 100,
+      now: () => now,
+    });
     const fail = () => Promise.reject(new Error('down'));
     await expect(cb.run(fail)).rejects.toThrow('down');
     await expect(cb.run(fail)).rejects.toThrow('down');

@@ -38,7 +38,10 @@ const patientFields = {
     .nullish()
     .or(z.literal('').transform(() => null))
     .transform((v) => v ?? null)
-    .refine((v) => v === null || Date.parse(v) <= Date.now(), 'Date of birth cannot be in the future.'),
+    .refine(
+      (v) => v === null || Date.parse(v) <= Date.now(),
+      'Date of birth cannot be in the future.',
+    ),
   weightKg: z
     .number('Enter a weight in kilograms.')
     .positive('Weight must be more than zero.')
@@ -239,7 +242,13 @@ export const staffSchema = z.object({
 });
 
 export const shiftSchema = z
-  .object({ userId: uuid, date: isoDate, startTime: localTime, endTime: localTime, notes: optionalText(200) })
+  .object({
+    userId: uuid,
+    date: isoDate,
+    startTime: localTime,
+    endTime: localTime,
+    notes: optionalText(200),
+  })
   .refine((v) => v.endTime > v.startTime, {
     path: ['endTime'],
     message: 'A shift must end after it starts.',
@@ -247,7 +256,10 @@ export const shiftSchema = z
 
 export const unavailabilitySchema = z
   .object({ userId: uuid.nullish(), from: isoDate, to: isoDate, reason: optionalText(200) })
-  .refine((v) => v.to >= v.from, { path: ['to'], message: 'End date must be on or after the start date.' });
+  .refine((v) => v.to >= v.from, {
+    path: ['to'],
+    message: 'End date must be on or after the start date.',
+  });
 
 /* ----------------------------------- Messaging and alerts -------------------------------- */
 
@@ -283,7 +295,10 @@ export const createTenantSchema = z.object({
   slug: z
     .string()
     .trim()
-    .regex(/^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/, 'Use 3 to 40 lowercase letters, numbers or hyphens.'),
+    .regex(
+      /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/,
+      'Use 3 to 40 lowercase letters, numbers or hyphens.',
+    ),
   timezone: z.string().refine((tz) => {
     try {
       new Intl.DateTimeFormat('en-AU', { timeZone: tz });
@@ -301,7 +316,10 @@ export const updateTenantSchema = createTenantSchema.omit({ slug: true }).partia
 
 const dayHours = z
   .object({ open: localTime, close: localTime })
-  .refine((v) => v.close > v.open, { path: ['close'], message: 'Closing time must be after opening time.' })
+  .refine((v) => v.close > v.open, {
+    path: ['close'],
+    message: 'Closing time must be after opening time.',
+  })
   .nullable();
 
 export const clinicSettingsSchema = z
@@ -336,7 +354,10 @@ export const reportRequestSchema = z
     to: isoDate,
     tenantIds: z.array(uuid).max(100).nullish(),
   })
-  .refine((v) => v.from <= v.to, { path: ['to'], message: 'End date must be on or after the start date.' });
+  .refine((v) => v.from <= v.to, {
+    path: ['to'],
+    message: 'End date must be on or after the start date.',
+  });
 
 export type CreatePatientInput = z.infer<typeof createPatientSchema>;
 export type UpdatePatientInput = z.infer<typeof updatePatientSchema>;

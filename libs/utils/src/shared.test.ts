@@ -9,9 +9,15 @@ const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
 
 describe('csv', () => {
   it('quotes, escapes and neutralises formulas', () => {
-    expect(toCsv(['a', 'b'], [['x,"y"', '=SUM(A1)'], [-5, null]])).toBe(
-      'a,b\r\n"x,""y""",\'=SUM(A1)\r\n-5,\r\n',
-    );
+    expect(
+      toCsv(
+        ['a', 'b'],
+        [
+          ['x,"y"', '=SUM(A1)'],
+          [-5, null],
+        ],
+      ),
+    ).toBe('a,b\r\n"x,""y""",\'=SUM(A1)\r\n-5,\r\n');
   });
 });
 

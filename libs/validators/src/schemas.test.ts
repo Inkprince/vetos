@@ -53,7 +53,9 @@ describe('patients', () => {
   );
 
   it('strips allergies from a pet owner profile edit', () =>
-    expect(v.petProfileSchema.parse({ ...base, allergies: ['x'] })).not.toHaveProperty('allergies'));
+    expect(v.petProfileSchema.parse({ ...base, allergies: ['x'] })).not.toHaveProperty(
+      'allergies',
+    ));
 });
 
 describe('appointments', () => {
@@ -74,12 +76,17 @@ describe('appointments', () => {
     ).toEqual([]));
 
   it('rejects reversed, oversized and over-recurring bookings', () => {
-    expect(fieldsOf(v.createAppointmentSchema, { ...base, endTime: base.startTime })).toEqual(['endTime']);
+    expect(fieldsOf(v.createAppointmentSchema, { ...base, endTime: base.startTime })).toEqual([
+      'endTime',
+    ]);
     expect(
       fieldsOf(v.createAppointmentSchema, { ...base, endTime: '2026-11-30T23:00:00+11:00' }),
     ).toEqual(['endTime']);
     expect(
-      fieldsOf(v.createAppointmentSchema, { ...base, recurrence: { unit: 'week', interval: 1, count: 99 } }),
+      fieldsOf(v.createAppointmentSchema, {
+        ...base,
+        recurrence: { unit: 'week', interval: 1, count: 99 },
+      }),
     ).toEqual(['recurrence.count']);
     expect(
       fieldsOf(v.timeSlotSchema, { startTime: base.endTime, endTime: base.startTime }),
@@ -100,7 +107,13 @@ describe('clinical', () => {
   });
 
   it('limits uploads by type, size and name', () => {
-    const base = { patientId: id, category: 'xray', fileName: 'a.pdf', fileType: 'application/pdf', sizeBytes: 10 };
+    const base = {
+      patientId: id,
+      category: 'xray',
+      fileName: 'a.pdf',
+      fileType: 'application/pdf',
+      sizeBytes: 10,
+    };
     expect(fieldsOf(v.uploadSchema, base)).toEqual([]);
     expect(fieldsOf(v.uploadSchema, { ...base, fileType: 'text/html' })).toContain('fileType');
     expect(fieldsOf(v.uploadSchema, { ...base, sizeBytes: 26_000_000 })).toEqual(['sizeBytes']);
@@ -108,7 +121,9 @@ describe('clinical', () => {
   });
 
   it('needs at least one treatment in a template', () =>
-    expect(fieldsOf(v.treatmentTemplateSchema, { name: 'Dental', treatments: [] })).toEqual(['treatments']));
+    expect(fieldsOf(v.treatmentTemplateSchema, { name: 'Dental', treatments: [] })).toEqual([
+      'treatments',
+    ]));
 });
 
 describe('billing', () => {
@@ -121,7 +136,12 @@ describe('billing', () => {
 
   it('bounds payment plans', () =>
     expect(
-      fieldsOf(v.paymentPlanSchema, { invoiceId: id, instalments: 1, firstDueDate: '2026-01-01', intervalWeeks: 9 }),
+      fieldsOf(v.paymentPlanSchema, {
+        invoiceId: id,
+        instalments: 1,
+        firstDueDate: '2026-01-01',
+        intervalWeeks: 9,
+      }),
     ).toEqual(['instalments', 'intervalWeeks']));
 });
 
@@ -133,16 +153,22 @@ describe('staff and settings', () => {
 
   it('orders shifts and leave', () => {
     expect(
-      fieldsOf(v.shiftSchema, { userId: id, date: '2026-01-01', startTime: '17:00', endTime: '09:00' }),
+      fieldsOf(v.shiftSchema, {
+        userId: id,
+        date: '2026-01-01',
+        startTime: '17:00',
+        endTime: '09:00',
+      }),
     ).toEqual(['endTime']);
-    expect(fieldsOf(v.unavailabilitySchema, { from: '2026-01-02', to: '2026-01-01' })).toEqual(['to']);
+    expect(fieldsOf(v.unavailabilitySchema, { from: '2026-01-02', to: '2026-01-01' })).toEqual([
+      'to',
+    ]);
   });
 
   it('validates tenants and branding', () => {
-    expect(fieldsOf(v.createTenantSchema, { name: 'X', slug: 'Bad Slug', timezone: 'Mars/Base' })).toEqual([
-      'slug',
-      'timezone',
-    ]);
+    expect(
+      fieldsOf(v.createTenantSchema, { name: 'X', slug: 'Bad Slug', timezone: 'Mars/Base' }),
+    ).toEqual(['slug', 'timezone']);
     expect(
       fieldsOf(v.brandingSchema, { primaryColour: 'red', logoUrl: 'javascript:alert(1)' }),
     ).toEqual(['primaryColour', 'logoUrl']);
@@ -152,7 +178,9 @@ describe('staff and settings', () => {
     expect(v.clinicSettingsSchema.safeParse({ rogue: 1 }).success).toBe(false);
     const hours = Array(7).fill(null);
     hours[1] = { open: '18:00', close: '08:00' };
-    expect(fieldsOf(v.clinicSettingsSchema, { openingHours: hours })).toEqual(['openingHours.1.close']);
+    expect(fieldsOf(v.clinicSettingsSchema, { openingHours: hours })).toEqual([
+      'openingHours.1.close',
+    ]);
     expect(v.groupSettingsSchema.parse({})).toEqual({ values: {}, locked: [] });
   });
 });

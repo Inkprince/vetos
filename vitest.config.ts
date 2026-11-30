@@ -2,7 +2,11 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    projects: ['apps/*/vitest.config.ts', 'libs/*/vitest.config.ts', 'infra/docker/dev-idp/vitest.config.ts'],
+    projects: [
+      'apps/*/vitest.config.ts',
+      'libs/*/vitest.config.ts',
+      'infra/docker/dev-idp/vitest.config.ts',
+    ],
     coverage: {
       provider: 'v8',
       reporter: ['text-summary', 'json-summary', 'json', 'lcov', 'html'],
