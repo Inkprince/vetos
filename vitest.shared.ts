@@ -7,6 +7,7 @@ export const alias = [
   { find: /^@vetos\/utils\/server$/, replacement: r('./libs/utils/src/server/index.ts') },
   { find: /^@vetos\/utils$/, replacement: r('./libs/utils/src/index.ts') },
   { find: /^@vetos\/validators$/, replacement: r('./libs/validators/src/index.ts') },
+  { find: /^@vetos\/db\/testing$/, replacement: r('./libs/db/src/testing/index.ts') },
   { find: /^@vetos\/db$/, replacement: r('./libs/db/src/index.ts') },
   { find: /^@vetos\/auth\/nest$/, replacement: r('./libs/auth/src/nest/index.ts') },
   { find: /^@vetos\/auth\/next$/, replacement: r('./libs/auth/src/next/index.ts') },

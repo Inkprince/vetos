@@ -15,6 +15,7 @@ interface Session {
   mode: 'tenant' | 'privileged';
   tenantId: string | null;
   client?: pg.PoolClient;
+  afterCommit?: (() => Promise<unknown>)[];
 }
 
 export interface QueryEvent {
@@ -89,7 +90,9 @@ export class Database {
     const session = this.require();
     if (session.client) return fn();
     const client = await this.poolFor(session).connect();
+    const afterCommit: (() => Promise<unknown>)[] = [];
     let broken = false;
+    let committed = false;
     try {
       await client.query('BEGIN');
       if (session.mode === 'tenant') {
@@ -97,8 +100,9 @@ export class Database {
           session.tenantId,
         ]);
       }
-      const result = await this.als.run({ ...session, client }, fn);
+      const result = await this.als.run({ ...session, client, afterCommit }, fn);
       await client.query('COMMIT');
+      committed = true;
       return result;
     } catch (error) {
       await client.query('ROLLBACK').catch(() => {
@@ -107,7 +111,18 @@ export class Database {
       throw mapPgError(error);
     } finally {
       client.release(broken);
+      if (committed) for (const hook of afterCommit) await hook();
     }
+  }
+
+  /**
+   * Defers work, such as queueing a job, until the surrounding transaction has committed, so a worker
+   * can never look for a row that is not there yet. Outside a transaction it runs at once.
+   */
+  async afterCommit(hook: () => Promise<unknown>): Promise<void> {
+    const session = this.als.getStore();
+    if (session?.afterCommit) session.afterCommit.push(hook);
+    else await hook();
   }
 
   async query<T extends object = Row>(sql: string, params: readonly SqlParam[] = []): Promise<T[]> {

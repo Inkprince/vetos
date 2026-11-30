@@ -21,6 +21,7 @@
       "@vetos/utils/server": ["./libs/utils/src/server/index.ts"],
       "@vetos/validators": ["./libs/validators/src/index.ts"],
       "@vetos/db": ["./libs/db/src/index.ts"],
+      "@vetos/db/testing": ["./libs/db/src/testing/index.ts"],
       "@vetos/auth": ["./libs/auth/src/index.ts"],
       "@vetos/auth/nest": ["./libs/auth/src/nest/index.ts"],
       "@vetos/auth/next": ["./libs/auth/src/next/index.ts"],
