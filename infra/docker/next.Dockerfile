@@ -1,5 +1,5 @@
 # One file for both Next.js apps: docker build --build-arg APP=web|portal
-FROM node:22.23-alpine AS deps
+FROM node:26.13-alpine AS deps
 WORKDIR /repo
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci --ignore-scripts
@@ -10,7 +10,7 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npx next build apps/$APP
 
-FROM node:22.23-alpine
+FROM node:26.13-alpine
 ARG APP
 ARG APP_VERSION=dev
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000 APP=$APP APP_VERSION=$APP_VERSION NEXT_TELEMETRY_DISABLED=1
